@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
 
 from ct_arena.engine import GameHandle, load_game_factory  # noqa: E402
-from ct_arena.protocol import build_event_log, build_snapshot, build_ui_actions  # noqa: E402
+from ct_arena.protocol import build_event_log, build_snapshot  # noqa: E402
 from ct_arena.twinleaf.adapter import to_twinleaf_state  # noqa: E402
 
 FIXTURES = ROOT / "contracts" / "ct-ui" / "1" / "fixtures"
@@ -48,6 +48,8 @@ def snapshot(game: GameHandle, *, match_id: str, seat: int, seq: int) -> dict[st
     view = game.view(seat)
     acting = view.get("acting_player")
     legal = game.legal_actions() if not game.is_over() and acting == seat else []
+    supports = getattr(game, "supports_ui_protocol", None)
+    engine_snapshot = game.ui_snapshot(seat) if callable(supports) and supports() else None
     return build_snapshot(
         match_id=match_id,
         seat=seat,
@@ -60,6 +62,7 @@ def snapshot(game: GameHandle, *, match_id: str, seat: int, seq: int) -> dict[st
             0: {"seat": 0, "kind": "human", "agent": None},
             1: {"seat": 1, "kind": "human", "agent": None},
         },
+        engine_snapshot=engine_snapshot,
     )
 
 
@@ -76,7 +79,8 @@ def main() -> int:
     decks = ct_engine.builtin_decks()
 
     initial = factory(decks["fire"], decks["water_grass"], ENGINE_SEED)
-    dump("snapshot.initial.seat0.json", snapshot(initial, match_id="fixture-initial", seat=0, seq=0))
+    initial_snapshot = snapshot(initial, match_id="fixture-initial", seat=0, seq=0)
+    dump("snapshot.initial.seat0.json", initial_snapshot)
 
     midgame = factory(decks["fire"], decks["water_grass"], ENGINE_SEED)
     seq = advance(midgame, MIDGAME_STEPS)
@@ -88,8 +92,8 @@ def main() -> int:
     )
     dump("event-log.midgame.seat1.json", events)
 
-    # Action descriptor fixture: first legal action for the acting seat at the initial state.
-    initial_actions = build_ui_actions(initial.legal_actions()[:1])
+    # Action descriptor fixture: first semantic (or legacy) action at the initial state.
+    initial_actions = initial_snapshot.get("actions") or initial_snapshot.get("legal_actions") or []
     if initial_actions:
         dump("ui-action.initial.json", initial_actions[0])
 

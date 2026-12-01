@@ -58,6 +58,9 @@ package-dir = { "" = "server" }
 where = ["server"]
 include = ["ct_arena*"]
 
+[tool.setuptools.package-data]
+ct_arena = ["static/*.html"]
+
 [tool.pytest.ini_options]
 testpaths = ["server/tests"]
 addopts = "-ra"

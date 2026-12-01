@@ -12,7 +12,7 @@ from typing import Any, Protocol, runtime_checkable
 
 from .errors import EngineUnavailable
 
-GameFactory = Callable[[Sequence[str], Sequence[str], int], "GameHandle"]
+GameFactory = Callable[[Sequence[int], Sequence[int], int], "GameHandle"]
 
 
 @runtime_checkable
@@ -58,6 +58,16 @@ class CtEngineGame:
             return list(self._game.event_log())
         return list(self._game.event_log(viewer=seat))
 
+    def supports_ui_protocol(self) -> bool:
+        """True when the wheel exposes the engine-side ct-ui/1 API."""
+        return hasattr(self._game, "ui_snapshot") and hasattr(self._game, "action_descriptors")
+
+    def ui_snapshot(self, seat: int) -> dict[str, Any]:
+        return dict(self._game.ui_snapshot(seat))
+
+    def action_descriptors(self, seat: int) -> list[dict[str, Any]]:
+        return [dict(action) for action in self._game.action_descriptors(seat)]
+
 
 def load_game_factory() -> GameFactory:
     """Import ``ct_engine`` lazily and return a game factory.
@@ -73,10 +83,19 @@ def load_game_factory() -> GameFactory:
             "'Install the engine') or run `maturin develop --release` in ct-engine/py."
         ) from exc
 
-    def factory(deck_p0: Sequence[str], deck_p1: Sequence[str], seed: int) -> CtEngineGame:
+    def factory(deck_p0: Sequence[int], deck_p1: Sequence[int], seed: int) -> CtEngineGame:
         return CtEngineGame(ct_engine.Game(deck_p0, deck_p1, seed=seed))
 
     return factory
+
+
+def card_catalog() -> list[dict[str, Any]]:
+    """Card metadata for the web UI (names, HP, attacks, ...)."""
+    try:
+        import ct_engine
+    except ImportError as exc:  # pragma: no cover
+        raise EngineUnavailable("ct_engine is required to read the card catalog") from exc
+    return [dict(card) for card in ct_engine.all_card_data()]
 
 
 def engine_info() -> dict[str, Any]:

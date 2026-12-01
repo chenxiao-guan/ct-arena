@@ -22,7 +22,7 @@ matches, agent hosting, the Twinleaf protocol adapter, and deployment.
 │   agents/           Agent protocol, random/heuristic, registry │
 │   twinleaf/         public-state + prompt adapter             │
 └──────────────▲────────────────────────────────────────────────┘
-               │ observe_view / omniscient_view / legal_actions
+               │ ui_snapshot / action_descriptors (falls back to observe_view)
                │ event_log / step / deterministic seed
 ┌──────────────┴────────────────────────────────────────────────┐
 │ ct-engine (Rust + PyO3, package `ct_engine`)                  │
@@ -49,7 +49,10 @@ talks to the engine through the narrow `GameHandle` port and never re-implements
    validates agent ids, then instantiates `ct_engine.Game(deck0, deck1, seed)`.
 2. A `Match` stores the game handle, seat descriptors (`human`/`agent`), agents, the seed,
    the action history, and a monotonically increasing `seq`.
-3. Every read calls `Game.observe_view(seat)` and wraps it in the `ct-ui/1` envelope.
+3. Every read calls `Game.ui_snapshot(seat)` when the wheel exposes the engine-side
+   `ct-ui/1` API (semantic actions, `pending`, `action_space`) and wraps it with arena
+   metadata. Older wheels fall back to `Game.observe_view(seat)` plus raw
+   `engine_index` descriptors.
 4. `POST /actions` checks the seat owns the turn, checks the index is in
    `Game.legal_actions()`, calls `Game.step()`, appends history, bumps `seq`, and returns the
    new snapshot. Socket.IO broadcasts the same snapshot to the match room.
@@ -85,15 +88,17 @@ seat descriptors, prompt metadata, and legal actions to the engine view. `view` 
 documented core with `additionalProperties: true` because ct-engine#6 has not frozen a
 dedicated UI struct yet; everything outside `view` is closed.
 
-The engine-side protocol is landing in ct-engine#6 as `Game.ui_snapshot`,
+The engine-side protocol is defined in ct-engine#6 as `Game.ui_snapshot`,
 `action_descriptors`, `describe_action`, and `event_log_from`, with its own
-`contracts/ct-ui/1/` golden fixtures. Once a wheel exposes those APIs, `Match` will consume
-`ui_snapshot` directly and wrap it with arena metadata, replacing today's
-`observe_view`-based envelope. Pending that:
+`contracts/ct-ui/1/` golden fixtures. `Match` now consumes `ui_snapshot` when available and
+wraps it with arena metadata; the fallback path synthesizes `engine_index` actions so older
+wheels still work.
 
-- typed `UiAction` descriptors (`kind`/source/target/label) replace `kind: "engine_index"`;
-- `UiSnapshot` / structured `EventLog` replace the `observe_view` passthrough;
-- `HistoryTree` / snapshot stack enables undo and replay branching.
+Still pending on the engine side:
+
+- `EventLog` incremental delivery is available as `event_log_from`, but the arena only
+  exposes `event_log` today;
+- `HistoryTree` / snapshot stack for undo and replay branching.
 
 `ct-arena` builds against the current engine and upgrades when those land.
 
@@ -120,7 +125,10 @@ keeps both in sync.
 - **Real engine**: `server/tests/test_engine_smoke.py` uses the local wheel when importable
   and is skipped otherwise. It validates a real snapshot, action, event log, and oracle.
 - **Fixtures**: golden payloads are generated deterministically from seed 42 plus a fixed
-  action sequence via `scripts/gen_contract_fixtures.py`.
+  action sequence via `scripts/gen_contract_fixtures.py`; with a UI-capable wheel they
+  include semantic `actions` and `pending`.
+- **Web**: `/play` is a single static HTML file served by FastAPI; pytest asserts the route
+  returns the page. No Node build is required for the local hotseat demo.
 
 ## Deployment
 
@@ -131,15 +139,16 @@ sources.
 
 ## Non-goals for the skeleton
 
-- Full game loop / matchmaking / persistence.
+- AI product flow, matchmaking, persistence.
 - Login, lobby, chat, or marketplace.
+- Twinleaf fork vendoring (planned; the built-in `/play` page covers local hotseat first).
 - Bundling official card art.
 - Re-implementing rules outside `ct-engine`.
 
 ## Roadmap
 
-1. Finalize `ct-ui/1` with ct-engine#6 (`UiAction`, `UiSnapshot`, `EventLog`).
+1. Reconcile the arena envelope with the final engine-side `ct-ui/1` schema.
 2. Persist matches + action history; replay/undo via deterministic re-simulation.
-3. Vendor the Twinleaf fork and wire `TablePage` to `ct-ui/1`.
+3. Vendor the Twinleaf fork and wire `TablePage` to `ct-ui/1` (replace `/play`).
 4. Agent plug-ins for ONNX/PyTorch with a model-loading endpoint.
 5. Multi-worker session store and deployment hardening.

@@ -1,8 +1,16 @@
 """Builder for the ``ct-ui/1`` wire envelope.
 
-The protocol is a thin, fog-of-war-preserving envelope around ``Game.observe_view``:
-the engine remains the single source of truth for the board, while the arena adds
-match identity, sequencing, legal-action descriptors and prompt metadata.
+Two modes:
+
+* **Engine UI mode** — when the wheel exposes ``Game.ui_snapshot`` /
+  ``action_descriptors``, the engine snapshot is the source of truth for
+  ``view``/``actions``/``pending`` and the arena only adds match identity,
+  sequencing, seats, and result.
+* **Legacy mode** — older wheels (``ct-engine==0.1.0`` without the UI API) fall
+  back to ``observe_view`` plus raw ``engine_index`` action descriptors.
+
+Both modes preserve the same fog-of-war boundary: one seat per payload, and
+legal actions only for the acting seat.
 """
 
 from __future__ import annotations
@@ -13,9 +21,11 @@ from typing import Any
 from . import PROTOCOL, __version__
 from .twinleaf.prompts import prompt_name
 
-#: Until ct-engine#6 lands semantic UiAction descriptors, the arena exposes the raw
-#: discrete action index and an explicit placeholder kind. The UI must still work.
+#: Legacy action kind used before the engine emits semantic descriptors.
 UI_ACTION_KIND_PLACEHOLDER = "engine_index"
+
+#: Engine snapshot fields passed through unchanged when present.
+_ENGINE_FIELDS = ("action_space", "pending", "next_event_seq", "oldest_event_seq")
 
 
 def build_ui_actions(indices: Iterable[int]) -> list[dict[str, Any]]:
@@ -49,9 +59,10 @@ def build_snapshot(
     legal_indices: Sequence[int],
     is_over: bool,
     seats: Mapping[int, Mapping[str, Any]],
+    engine_snapshot: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     winner = view.get("winner")
-    return {
+    envelope: dict[str, Any] = {
         "protocol": PROTOCOL,
         "server_version": __version__,
         "match_id": match_id,
@@ -60,13 +71,26 @@ def build_snapshot(
         "mode": mode,
         "is_over": bool(is_over),
         "result": {"winner": winner} if is_over else None,
-        "view": dict(view),
-        "legal_actions": build_ui_actions(legal_indices),
-        "prompt": build_prompt(
-            int(view.get("pending_kind", 0)), bool(view.get("pending_is_mine", False))
-        ),
-        "seats": build_seat_descriptors(seats),
     }
+
+    if engine_snapshot is not None:
+        actions = [dict(action) for action in engine_snapshot.get("actions", [])]
+        for field in _ENGINE_FIELDS:
+            if field in engine_snapshot:
+                envelope[field] = engine_snapshot[field]
+        envelope["view"] = dict(engine_snapshot.get("view", view))
+        envelope["actions"] = actions
+        envelope["legal_actions"] = actions if actions else build_ui_actions(legal_indices)
+    else:
+        envelope["view"] = dict(view)
+        envelope["legal_actions"] = build_ui_actions(legal_indices)
+
+    envelope["prompt"] = build_prompt(
+        int(envelope["view"].get("pending_kind", 0)),
+        bool(envelope["view"].get("pending_is_mine", False)),
+    )
+    envelope["seats"] = build_seat_descriptors(seats)
+    return envelope
 
 
 def build_event_log(

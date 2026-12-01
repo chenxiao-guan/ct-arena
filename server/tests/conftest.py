@@ -17,7 +17,7 @@ from ct_arena.settings import Settings  # noqa: E402
 
 from tests.fakes import FakeGame  # noqa: E402
 
-CARDS = ["c"] * 60  # explicit 60-card deck; avoids importing ct_engine
+CARDS = [0] * 60  # explicit 60-card deck; avoids importing ct_engine
 
 
 @pytest.fixture()

@@ -65,3 +65,53 @@ def test_real_engine_match_contract_and_action(client):
     oracle = client.get(f"/api/v1/matches/{match_id}/oracle?seat=0")
     assert oracle.status_code == 200
     assert "opp_hand" in oracle.json()["view"]
+
+
+def test_semantic_actions_and_action_space(client):
+    created = client.post(
+        "/api/v1/matches",
+        json={"p0_deck": "fire", "p1_deck": "water_grass", "seed": 42},
+    )
+    assert created.status_code == 201, created.text
+    snapshot = created.json()
+    validate("ui-snapshot", snapshot)
+
+    assert snapshot["action_space"] >= 1
+    assert snapshot["actions"], "setup must expose semantic actions"
+    first = snapshot["actions"][0]
+    assert first["kind"] != "engine_index"
+    assert first["label"]
+    assert first["index"] == snapshot["legal_actions"][0]["index"]
+
+
+def test_card_catalog_and_decklist_parse(client):
+    cards = client.get("/api/v1/cards")
+    assert cards.status_code == 200
+    catalog = cards.json()["cards"]
+    assert len(catalog) > 1000
+    assert any(card["name"] == "Emberling" for card in catalog)
+
+    example = client.get("/api/v1/decks/example")
+    assert example.status_code == 200
+    text = example.json()["text"]
+
+    parsed = client.post("/api/v1/decks/parse", json={"text": text})
+    assert parsed.status_code == 200, parsed.text
+    assert parsed.json()["count"] == 60
+
+    bad = client.post("/api/v1/decks/parse", json={"text": "Pokémon: 1\n1 Emberling OBF 26"})
+    assert bad.status_code == 400
+    assert bad.json()["error"]["code"] == "invalid_deck"
+
+
+def test_explicit_card_id_decks(client):
+    text = client.get("/api/v1/decks/example").json()["text"]
+    ids = client.post("/api/v1/decks/parse", json={"text": text}).json()["card_ids"]
+    assert len(ids) == 60 and all(isinstance(i, int) for i in ids)
+
+    created = client.post(
+        "/api/v1/matches",
+        json={"p0_deck": ids, "p1_deck": ids, "seed": 7},
+    )
+    assert created.status_code == 201, created.text
+    assert created.json()["match_id"]

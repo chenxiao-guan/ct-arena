@@ -2,28 +2,37 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import PROTOCOL, __version__
 from .agents import AgentRegistry, default_registry
-from .decks import builtin_deck_index, deck_label, resolve_deck
-from .engine import GameFactory, engine_info, load_game_factory
+from .decks import (
+    EXAMPLE_DECKLIST,
+    builtin_deck_index,
+    deck_label,
+    parse_decklist,
+    resolve_deck,
+)
+from .engine import GameFactory, card_catalog, engine_info, load_game_factory
 from .errors import ArenaError, OracleDisabled
 from .match import Match, MatchRegistry, Seat, new_match_id
 from .protocol import build_event_log
 from .settings import Settings
 
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
 
 class CreateMatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    p0_deck: str | list[str] = Field(description="Built-in deck name or 60 card ids")
-    p1_deck: str | list[str] = Field(description="Built-in deck name or 60 card ids")
+    p0_deck: str | list[int] = Field(description="Built-in deck name or 60 card ids")
+    p1_deck: str | list[int] = Field(description="Built-in deck name or 60 card ids")
     seed: int = Field(default=0, ge=0, le=2**63 - 1)
     p0_agent: str | None = Field(default=None, description="Agent id for seat 0")
     p1_agent: str | None = Field(default=None, description="Agent id for seat 1")
@@ -40,6 +49,12 @@ class AiStepRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     seat: int = Field(ge=0, le=1)
+
+
+class ParseDeckRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    text: str = Field(min_length=1, max_length=20000)
 
 
 SeatQuery = Annotated[int, Query(ge=0, le=1, description="Viewing/acting seat")]
@@ -91,15 +106,16 @@ def create_app(
             content={"error": {"code": exc.code, "message": exc.message}},
         )
 
-    @app.get("/")
-    def index() -> dict[str, Any]:
-        return {
-            "name": "ct-arena",
-            "version": __version__,
-            "protocol": PROTOCOL,
-            "docs": "/docs",
-            "health": "/healthz",
-        }
+    @app.get("/", include_in_schema=False)
+    def index() -> RedirectResponse:
+        return RedirectResponse(url="/play")
+
+    @app.get("/play", include_in_schema=False)
+    def hotseat_page() -> FileResponse:
+        page = STATIC_DIR / "hotseat.html"
+        if not page.exists():
+            raise HTTPException(status_code=500, detail="hotseat page is missing from the install")
+        return FileResponse(page)
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
@@ -138,6 +154,23 @@ def create_app(
     @app.get("/api/v1/agents")
     def list_agents() -> dict[str, Any]:
         return {"agents": app.state.agents.ids()}
+
+    @app.get("/api/v1/cards")
+    def list_cards(request: Request) -> dict[str, Any]:
+        catalog = getattr(request.app.state, "cards", None)
+        if catalog is None:
+            catalog = card_catalog()
+            request.app.state.cards = catalog
+        return {"cards": catalog}
+
+    @app.get("/api/v1/decks/example")
+    def example_deck() -> dict[str, Any]:
+        return {"text": EXAMPLE_DECKLIST}
+
+    @app.post("/api/v1/decks/parse")
+    def parse_deck(body: ParseDeckRequest) -> dict[str, Any]:
+        card_ids = parse_decklist(body.text)
+        return {"card_ids": card_ids, "count": len(card_ids)}
 
     @app.get("/api/v1/matches")
     def list_matches() -> dict[str, Any]:

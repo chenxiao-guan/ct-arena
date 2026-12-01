@@ -8,28 +8,33 @@ web UI fork.
 around it: transport, rooms/sessions, agent hosting, the Twinleaf protocol adapter, and
 deployment. The split is tracked in [ct-engine#6](https://github.com/chenxiao-guan/ct-engine/issues/6).
 
-> **Status: runnable skeleton.** The server boots, rooms/matches and the REST + Socket.IO
-> surfaces work against the real `ct_engine`, and the `ct-ui/1` contract has draft schemas and
-> golden fixtures. The full Twinleaf UI fork, semantic `UiAction` labels, and the complete
-> match loop are not implemented yet — see the tracking issue.
+> **Status: local hotseat demo works.** `python -m ct_arena` serves a self-contained page at
+> `/play`: paste/upload two PTCGL decklists (or pick built-in decks), start a match, and play
+> both seats in one browser. When the installed `ct_engine` wheel exposes the engine-side
+> `ct-ui/1` API (`Game.ui_snapshot` / `action_descriptors`), the page shows semantic action
+> labels; older wheels fall back to raw indices. Twinleaf fork, persistence, replay/undo,
+> auth, and the AI product flow are still pending — see
+> [issue #1](https://github.com/chenxiao-guan/ct-arena/issues/1).
 
 ## Layers
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ web/  Twinleaf (ptcg-play-react) slim fork                  │
+│ web/  Twinleaf slim fork (planned; placeholder today)       │
 │   TablePage · TablePromptLayer · replay controls            │
 └───────────────▲─────────────────────────────────────────────┘
                 │ ptcg-server-compatible Socket.IO + REST
 ┌───────────────┴─────────────────────────────────────────────┐
 │ server/ct_arena                                             │
 │   FastAPI REST · python-socketio · rooms · matches          │
+│   static/hotseat.html (built-in local play page at /play)   │
 │   agents/ (random, first-legal, plug-in protocol)           │
 │   twinleaf/ (state + prompt adapter)                        │
 └───────────────▲─────────────────────────────────────────────┘
                 │ ct-ui/1  (contracts/)
 ┌───────────────┴─────────────────────────────────────────────┐
-│ ct-engine (PyO3): Game · observe_view · legal_actions       │
+│ ct-engine (PyO3): Game · ui_snapshot · action_descriptors    │
+│   fallback: observe_view · legal_actions · event_log        │
 │   omniscient_view · event_log · Replay · deterministic seed │
 └─────────────────────────────────────────────────────────────┘
 ```
@@ -42,6 +47,7 @@ seat. The omniscient view is only reachable through an opt-in route that is disa
 | Path | Purpose |
 | --- | --- |
 | `server/ct_arena/` | FastAPI app, Socket.IO server, rooms/matches, agents, Twinleaf adapter |
+| `server/ct_arena/static/hotseat.html` | Self-contained local hotseat UI served at `/play` |
 | `server/tests/` | Unit + contract tests (engine-free by default, real-engine smoke is opt-in) |
 | `contracts/ct-ui/1/` | Draft JSON Schema for the UI protocol + golden fixtures |
 | `web/` | Twinleaf fork placeholder (README + attribution; no `node_modules` vendored) |
@@ -66,8 +72,19 @@ pip install -e ".[dev]"
 ```
 
 If `ct-engine` is already installed, plain `pip install -e ".[dev]"` succeeds offline-style.
-The exact pin is deliberate: the `ct-ui/1` shapes and adapter mirror `observe_view` /
-`event_log` serialization.
+The exact pin is deliberate: the `ct-ui/1` shapes and adapter mirror the engine serialization.
+
+**Semantic action labels** (e.g. “Attach Basic Fire Energy to Charizard ex”) require a wheel
+that includes the engine-side `ct-ui/1` API (`Game.ui_snapshot`, `Game.action_descriptors`).
+Build it with Option B above, or:
+
+```bash
+cd /path/to/ct-engine
+maturin build --release -m py/Cargo.toml -o dist/
+pip install --force-reinstall dist/ct_engine-0.1.0-*.whl
+```
+
+Without that API the page still runs, but buttons fall back to `Action <index>`.
 
 ## Run the server
 
@@ -76,32 +93,52 @@ python -m ct_arena --host 127.0.0.1 --port 8000
 # or: uvicorn ct_arena.main:app --reload
 ```
 
+Open **http://127.0.0.1:8000/play**.
+
+### Play locally (hotseat, no AI)
+
+1. Pick a built-in deck for each side, or paste / upload a PTCGL decklist (exactly 60 cards).
+   “载入示例卡组” fills both sides with a valid example.
+2. Set a seed and click “开始对局”.
+3. The page follows the acting seat. Click any action button to submit it; the next seat's
+   view loads automatically. Use the `P0` / `P1` tabs to inspect either side.
+4. “刷新” re-fetches the current view; “新对局” returns to deck setup.
+
+The page is a single static HTML file with no build step and no CDN. It talks to the same
+REST API listed below. All state is in-process and disappears on restart.
+
 ```bash
 curl -s localhost:8000/healthz
 # {"status":"ok","engine":"ct_engine 0.1.0",...}
 
 curl -s -X POST localhost:8000/api/v1/matches \
   -H 'content-type: application/json' \
-  -d '{"p0_deck":["fire"],"p1_deck":["water_grass"],"seed":42}'
+  -d '{"p0_deck":"fire","p1_deck":"water_grass","seed":42}'
 
 curl -s "localhost:8000/api/v1/matches/<id>/view?seat=0"
 curl -s "localhost:8000/api/v1/matches/<id>/legal?seat=0"
+# action is an index from snapshot.actions / legal_actions
 curl -s -X POST "localhost:8000/api/v1/matches/<id>/actions" \
-  -H 'content-type: application/json' -d '{"seat":0,"action":0}'
+  -H 'content-type: application/json' -d '{"seat":0,"action":64}'
 ```
 
 Deck values are either a `builtin_decks()` key (`fire`, `water_grass`, `Charizard/Pidgeot`,
-`Dragapult`, …) or an explicit list of 60 card IDs. OpenAPI docs are at `/docs`.
+`Dragapult`, …) or an explicit list of 60 card IDs. For pasted PTCGL text, call
+`POST /api/v1/decks/parse` first and pass its `card_ids`. OpenAPI docs are at `/docs`.
 
 ### REST surface
 
 | Method | Path | Notes |
 | --- | --- | --- |
+| `GET` | `/play` | Self-contained local hotseat page (`/` redirects here) |
 | `GET` | `/healthz` | Liveness + whether `ct_engine` imported |
 | `GET` | `/readyz` | Readiness (engine importable) |
 | `GET` | `/api/v1/version` | `ct-arena` / `ct-engine` / protocol versions |
 | `GET` | `/api/v1/decks` | Built-in deck names and sizes |
 | `GET` | `/api/v1/agents` | Registered agent ids |
+| `GET` | `/api/v1/cards` | Card metadata catalog for the UI |
+| `GET` | `/api/v1/decks/example` | Valid 60-card PTCGL example text |
+| `POST` | `/api/v1/decks/parse` | Parse PTCGL text → 60 engine card ids |
 | `POST` | `/api/v1/matches` | Create a match (`p0_deck`, `p1_deck`, `seed`, `p0_agent`, `p1_agent`); mode is derived |
 | `GET` | `/api/v1/matches` | List match summaries |
 | `GET` | `/api/v1/matches/{id}` | Match metadata |
@@ -141,14 +178,19 @@ implementation issue.
 
 ## Contracts
 
-`contracts/ct-ui/1/` is the draft JSON Schema for the engine ↔ server ↔ UI protocol:
+`contracts/ct-ui/1/` holds the draft JSON Schema for the engine ↔ server ↔ UI protocol:
 `ui-snapshot`, `ui-action`, `event-log`, plus a `prompt-kinds.json` mapping that mirrors the
-engine's `pending_kind` codes. Golden fixtures are validated in CI. This contract is proposed
-by ct-arena and will be finalized together with the engine-side types in ct-engine#6.
+engine's `pending_kind` codes. Golden fixtures are regenerated from deterministic engine runs
+and validated in CI; they include semantic `actions` when the wheel exposes the engine UI API.
+
+The engine side is authoritative for the snapshot body; the arena adds `match_id`, `seq`,
+`mode`, `seats`, and `result`. This is still a draft and will be reconciled with the final
+engine-side `ct-ui/1` in ct-engine#6.
 
 ## Twinleaf attribution
 
-`web/` is a local, slim fork of Twinleaf / `ptcg-play-react` (MIT). We do not upstream changes to it. Its license and attribution are preserved in
+`web/` is a planned local, slim fork of Twinleaf / `ptcg-play-react` (MIT). We do not
+upstream changes to it. Its license and attribution are preserved in
 [`web/ATTRIBUTION.md`](web/ATTRIBUTION.md). No official Pokémon card images are bundled or
 mirrored by this repository.
 

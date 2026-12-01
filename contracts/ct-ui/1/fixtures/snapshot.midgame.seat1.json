@@ -7,6 +7,9 @@
   "mode": "human_vs_human",
   "is_over": false,
   "result": null,
+  "action_space": 802,
+  "next_event_seq": 24,
+  "oldest_event_seq": 0,
   "view": {
     "viewer": 1,
     "turn": 7,
@@ -575,26 +578,60 @@
       66
     ]
   },
-  "legal_actions": [
+  "actions": [
     {
       "index": 0,
-      "kind": "engine_index",
-      "label": "Action 0"
+      "kind": "end_or_done",
+      "label": "End turn"
     },
     {
       "index": 63,
-      "kind": "engine_index",
-      "label": "Action 63"
+      "kind": "select_hand",
+      "label": "Play Probe: Cycle Kit",
+      "hand_index": 0,
+      "card_def": 11
     },
     {
       "index": 65,
-      "kind": "engine_index",
-      "label": "Action 65"
+      "kind": "select_hand",
+      "label": "Bench Titan ex",
+      "hand_index": 2,
+      "card_def": 9
     },
     {
       "index": 66,
-      "kind": "engine_index",
-      "label": "Action 66"
+      "kind": "select_hand",
+      "label": "Play Probe: Cycle Kit",
+      "hand_index": 3,
+      "card_def": 11
+    }
+  ],
+  "legal_actions": [
+    {
+      "index": 0,
+      "kind": "end_or_done",
+      "label": "End turn"
+    },
+    {
+      "index": 63,
+      "kind": "select_hand",
+      "label": "Play Probe: Cycle Kit",
+      "hand_index": 0,
+      "card_def": 11
+    },
+    {
+      "index": 65,
+      "kind": "select_hand",
+      "label": "Bench Titan ex",
+      "hand_index": 2,
+      "card_def": 9
+    },
+    {
+      "index": 66,
+      "kind": "select_hand",
+      "label": "Play Probe: Cycle Kit",
+      "hand_index": 3,
+      "card_def": 11
     }
   ],
   "prompt": {

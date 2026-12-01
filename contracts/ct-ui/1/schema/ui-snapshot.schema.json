@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ct-arena.dev/contracts/ct-ui/1/ui-snapshot.schema.json",
   "title": "ct-ui/1 UiSnapshot",
-  "description": "Fog-of-war isolated snapshot for exactly one seat. 'view' mirrors ct_engine.Game.observe_view(seat); this draft documents the stable core fields and tolerates additional engine fields until the contract is finalized in ct-engine#6.",
+  "description": "Fog-of-war isolated snapshot for exactly one seat. When the engine exposes Game.ui_snapshot the payload carries the engine fields (action_space, view, pending, actions, next_event_seq) plus arena metadata; older wheels fall back to observe_view + legal_actions.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,43 +20,100 @@
     "seats"
   ],
   "properties": {
-    "protocol": { "const": "ct-ui/1" },
-    "server_version": { "type": "string" },
-    "match_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{6,32}$" },
-    "seat": { "type": "integer", "enum": [0, 1] },
-    "seq": { "type": "integer", "minimum": 0 },
-    "mode": { "type": "string", "enum": ["human_vs_human", "human_vs_ai", "ai_vs_ai"] },
-    "is_over": { "type": "boolean" },
+    "protocol": {
+      "const": "ct-ui/1"
+    },
+    "server_version": {
+      "type": "string"
+    },
+    "match_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{6,32}$"
+    },
+    "seat": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "human_vs_human",
+        "human_vs_ai",
+        "ai_vs_ai"
+      ]
+    },
+    "is_over": {
+      "type": "boolean"
+    },
     "result": {
       "oneOf": [
-        { "type": "null" },
+        {
+          "type": "null"
+        },
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["winner"],
+          "required": [
+            "winner"
+          ],
           "properties": {
             "winner": {
               "description": "0/1 = winning seat, 2 = draw, 3 = sudden death needed, null while running.",
-              "type": ["integer", "null"],
-              "enum": [0, 1, 2, 3, null]
+              "type": [
+                "integer",
+                "null"
+              ],
+              "enum": [
+                0,
+                1,
+                2,
+                3,
+                null
+              ]
             }
           }
         }
       ]
     },
-    "view": { "$ref": "#/$defs/observerView" },
+    "view": {
+      "$ref": "#/$defs/observerView"
+    },
     "legal_actions": {
       "type": "array",
-      "items": { "$ref": "ui-action.schema.json" }
+      "items": {
+        "$ref": "ui-action.schema.json"
+      }
     },
     "prompt": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["pending_kind", "pending_is_mine", "prompt_type"],
+      "required": [
+        "pending_kind",
+        "pending_is_mine",
+        "prompt_type"
+      ],
       "properties": {
-        "pending_kind": { "type": "integer", "minimum": 0, "maximum": 28 },
-        "pending_is_mine": { "type": "boolean" },
-        "prompt_type": { "type": ["string", "null"] }
+        "pending_kind": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 28
+        },
+        "pending_is_mine": {
+          "type": "boolean"
+        },
+        "prompt_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
       }
     },
     "seats": {
@@ -66,33 +123,120 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["seat", "kind", "agent"],
+        "required": [
+          "seat",
+          "kind",
+          "agent"
+        ],
         "properties": {
-          "seat": { "type": "integer", "enum": [0, 1] },
-          "kind": { "type": "string", "enum": ["human", "agent"] },
-          "agent": { "type": ["string", "null"] }
+          "seat": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "agent"
+            ]
+          },
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
         }
       }
+    },
+    "action_space": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "$ref": "ui-action.schema.json"
+      }
+    },
+    "pending": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": true
+    },
+    "next_event_seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "oldest_event_seq": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "$defs": {
-    "cardId": { "type": "integer", "minimum": 0 },
+    "cardId": {
+      "type": "integer",
+      "minimum": 0
+    },
     "slotView": {
       "type": "object",
       "additionalProperties": true,
-      "required": ["occupied"],
+      "required": [
+        "occupied"
+      ],
       "properties": {
-        "occupied": { "type": "boolean" },
-        "top_card_def": { "$ref": "#/$defs/cardId" },
-        "pokemon_stack_defs": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "energy_defs": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "tool_defs": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "damage": { "type": "integer", "minimum": 0 },
-        "max_hp": { "type": "integer", "minimum": 0 },
-        "conditions": { "type": "integer", "minimum": 0 },
-        "played_turn": { "type": "integer", "minimum": 0 },
-        "ability_used_this_turn": { "type": "boolean" },
-        "retreat_cost": { "type": "integer", "minimum": 0 }
+        "occupied": {
+          "type": "boolean"
+        },
+        "top_card_def": {
+          "$ref": "#/$defs/cardId"
+        },
+        "pokemon_stack_defs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "energy_defs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "tool_defs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "damage": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_hp": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "conditions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "played_turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "ability_used_this_turn": {
+          "type": "boolean"
+        },
+        "retreat_cost": {
+          "type": "integer",
+          "minimum": 0
+        }
       }
     },
     "observerView": {
@@ -109,60 +253,242 @@
         "opp_hand_count"
       ],
       "properties": {
-        "viewer": { "type": "integer", "enum": [0, 1] },
-        "turn": { "type": "integer", "minimum": 0 },
-        "phase": { "type": "string" },
-        "active_player": { "type": "integer", "enum": [0, 1] },
-        "first_player": { "type": "integer", "enum": [0, 1] },
-        "acting_player": { "type": ["integer", "null"], "enum": [0, 1, null] },
-        "winner": { "type": ["integer", "null"], "enum": [0, 1, 2, 3, null] },
-        "pending_kind": { "type": "integer", "minimum": 0, "maximum": 28 },
-        "pending_is_mine": { "type": "boolean" },
-        "stadium_def": { "type": ["integer", "null"] },
-        "stadium_owner": { "type": ["integer", "null"] },
-        "my_hand": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_deck_count": { "type": "integer", "minimum": 0 },
-        "my_discard": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_lost_zone": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_prizes_left": { "type": "integer", "minimum": 0 },
+        "viewer": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "turn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "phase": {
+          "type": "string"
+        },
+        "active_player": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "first_player": {
+          "type": "integer",
+          "enum": [
+            0,
+            1
+          ]
+        },
+        "acting_player": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            null
+          ]
+        },
+        "winner": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "enum": [
+            0,
+            1,
+            2,
+            3,
+            null
+          ]
+        },
+        "pending_kind": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 28
+        },
+        "pending_is_mine": {
+          "type": "boolean"
+        },
+        "stadium_def": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "stadium_owner": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "my_hand": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_deck_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "my_discard": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_lost_zone": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_prizes_left": {
+          "type": "integer",
+          "minimum": 0
+        },
         "my_face_up_prizes": {
           "type": "array",
-          "items": { "type": ["integer", "null"] }
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
         },
-        "my_active": { "$ref": "#/$defs/slotView" },
-        "my_bench": { "type": "array", "items": { "$ref": "#/$defs/slotView" } },
-        "my_bench_limit": { "type": "integer", "minimum": 0 },
-        "my_energy_attached_this_turn": { "type": "boolean" },
-        "my_supporter_played_this_turn": { "type": "boolean" },
-        "my_retreated_this_turn": { "type": "boolean" },
-        "my_stadium_played_this_turn": { "type": "boolean" },
-        "my_has_searched_deck": { "type": "boolean" },
-        "my_known_prize_pool": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_known_deck_top": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_known_deck_bottom": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "my_known_bottom_unordered": { "type": "boolean" },
+        "my_active": {
+          "$ref": "#/$defs/slotView"
+        },
+        "my_bench": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slotView"
+          }
+        },
+        "my_bench_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "my_energy_attached_this_turn": {
+          "type": "boolean"
+        },
+        "my_supporter_played_this_turn": {
+          "type": "boolean"
+        },
+        "my_retreated_this_turn": {
+          "type": "boolean"
+        },
+        "my_stadium_played_this_turn": {
+          "type": "boolean"
+        },
+        "my_has_searched_deck": {
+          "type": "boolean"
+        },
+        "my_known_prize_pool": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_known_deck_top": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_known_deck_bottom": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "my_known_bottom_unordered": {
+          "type": "boolean"
+        },
         "my_search_visible_deck": {
-          "type": ["array", "null"],
-          "items": { "$ref": "#/$defs/cardId" }
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
         },
-        "opp_hand_count": { "type": "integer", "minimum": 0 },
-        "opp_deck_count": { "type": "integer", "minimum": 0 },
-        "opp_discard": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "opp_lost_zone": { "type": "array", "items": { "$ref": "#/$defs/cardId" } },
-        "opp_prizes_left": { "type": "integer", "minimum": 0 },
+        "opp_hand_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "opp_deck_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "opp_discard": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "opp_lost_zone": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cardId"
+          }
+        },
+        "opp_prizes_left": {
+          "type": "integer",
+          "minimum": 0
+        },
         "opp_face_up_prizes": {
           "type": "array",
-          "items": { "type": ["integer", "null"] }
+          "items": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
         },
-        "opp_active": { "$ref": "#/$defs/slotView" },
-        "opp_bench": { "type": "array", "items": { "$ref": "#/$defs/slotView" } },
-        "opp_bench_limit": { "type": "integer", "minimum": 0 },
-        "opp_energy_attached_this_turn": { "type": "boolean" },
-        "opp_supporter_played_this_turn": { "type": "boolean" },
-        "opp_retreated_this_turn": { "type": "boolean" },
-        "opp_stadium_played_this_turn": { "type": "boolean" },
-        "events": { "type": "array", "items": { "type": "object" } },
-        "legal_actions": { "type": "array", "items": { "type": "integer", "minimum": 0 } }
+        "opp_active": {
+          "$ref": "#/$defs/slotView"
+        },
+        "opp_bench": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slotView"
+          }
+        },
+        "opp_bench_limit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "opp_energy_attached_this_turn": {
+          "type": "boolean"
+        },
+        "opp_supporter_played_this_turn": {
+          "type": "boolean"
+        },
+        "opp_retreated_this_turn": {
+          "type": "boolean"
+        },
+        "opp_stadium_played_this_turn": {
+          "type": "boolean"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "legal_actions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
       }
     }
   }

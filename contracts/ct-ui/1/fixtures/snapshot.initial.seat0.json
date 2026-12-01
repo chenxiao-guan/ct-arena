@@ -7,6 +7,13 @@
   "mode": "human_vs_human",
   "is_over": false,
   "result": null,
+  "action_space": 802,
+  "pending": {
+    "kind": "setup_choose_active",
+    "player": 0,
+    "automatic": false
+  },
+  "next_event_seq": 0,
   "view": {
     "viewer": 0,
     "turn": 0,
@@ -312,11 +319,22 @@
       64
     ]
   },
+  "actions": [
+    {
+      "index": 64,
+      "kind": "select_hand",
+      "label": "Choose Emberling as Active",
+      "hand_index": 1,
+      "card_def": 4
+    }
+  ],
   "legal_actions": [
     {
       "index": 64,
-      "kind": "engine_index",
-      "label": "Action 64"
+      "kind": "select_hand",
+      "label": "Choose Emberling as Active",
+      "hand_index": 1,
+      "card_def": 4
     }
   ],
   "prompt": {

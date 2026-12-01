@@ -1,5 +1,7 @@
 {
   "index": 64,
-  "kind": "engine_index",
-  "label": "Action 64"
+  "kind": "select_hand",
+  "label": "Choose Emberling as Active",
+  "hand_index": 1,
+  "card_def": 4
 }

@@ -83,10 +83,18 @@ class Match:
             return []
         return self.game.legal_actions()
 
+    def _engine_snapshot(self, seat: int) -> dict[str, Any] | None:
+        """Engine-side ct-ui/1 snapshot, when the installed wheel provides it."""
+        supports = getattr(self.game, "supports_ui_protocol", None)
+        if not callable(supports) or not supports():
+            return None
+        return self.game.ui_snapshot(seat)
+
     def snapshot(self, seat: int) -> dict[str, Any]:
         with self._lock:
             self._seat(seat)
-            view = self.game.view(seat)
+            engine_snapshot = self._engine_snapshot(seat)
+            view = engine_snapshot["view"] if engine_snapshot is not None else self.game.view(seat)
             return build_snapshot(
                 match_id=self.id,
                 seat=seat,
@@ -96,6 +104,7 @@ class Match:
                 legal_indices=self._visible_legal(seat),
                 is_over=self.game.is_over(),
                 seats={s.index: s.as_payload() for s in self.seats},
+                engine_snapshot=engine_snapshot,
             )
 
     def view(self, seat: int) -> dict[str, Any]:

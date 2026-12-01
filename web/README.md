@@ -7,6 +7,10 @@ This directory will hold a slim, local fork of **Twinleaf**'s `ptcg-play-react` 
 committed. The directory currently exists so the fork lands in a known place and CI can
 detect it.
 
+> The working local hotseat page for now is
+> `server/ct_arena/static/hotseat.html`, served at `/play`. This directory is reserved for
+> the richer Twinleaf fork that will replace it later.
+
 ## Planned layout
 
 ```

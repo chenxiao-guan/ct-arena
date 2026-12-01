@@ -19,3 +19,18 @@ def test_engine_missing_is_reported_not_crashed():
 
     info = engine_info()
     assert {"available", "version"} <= info.keys()
+
+
+def test_hotseat_page_and_root_redirect():
+    from ct_arena.main import app
+
+    client = TestClient(app)
+    root = client.get("/", follow_redirects=False)
+    assert root.status_code in (302, 307)
+    assert root.headers["location"] == "/play"
+
+    page = client.get("/play")
+    assert page.status_code == 200
+    assert "text/html" in page.headers["content-type"]
+    assert "ct-arena" in page.text
+    assert "开始对局" in page.text

@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ct-arena · 本地左右手互搏</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c2430;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #2f81f7;
+    --accent-2: #3fb950;
+    --warn: #d29922;
+    --danger: #f85149;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
+    min-height: 100vh;
+  }
+  header {
+    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
+    padding: 16px 22px; border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #111823, #0d1117);
+  }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
+  header .tag { color: var(--muted); font-size: 12px; }
+  header .spacer { flex: 1; }
+  main { max-width: 1400px; margin: 0 auto; padding: 18px 22px 40px; }
+  h2 { font-size: 15px; margin: 0 0 10px; }
+  h3 { font-size: 13px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  button {
+    font: inherit; color: var(--text); background: var(--panel-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
+  }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { filter: brightness(1.1); }
+  button.ghost { background: transparent; }
+  input, select, textarea {
+    font: inherit; color: var(--text); background: #0b0f14;
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(47,129,247,.4); border-color: var(--accent); }
+  textarea { width: 100%; min-height: 190px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+  .muted { color: var(--muted); }
+  .mono { font-family: var(--mono); }
+  .hidden { display: none !important; }
+
+  /* setup */
+  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .deck-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .deck-card .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .deck-card .row select { flex: 1; min-width: 160px; }
+  .deck-card label.file { cursor: pointer; border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; color: var(--muted); }
+  .deck-card label.file:hover { border-color: var(--accent); color: var(--text); }
+  .deck-card input[type=file] { display: none; }
+  .deck-meta { font-size: 12px; min-height: 18px; }
+  .setup-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+  .setup-actions .seed { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+  .setup-actions .seed input { width: 100px; }
+  #setupMsg { font-size: 13px; }
+  #setupMsg.error { color: var(--danger); }
+  #setupMsg.ok { color: var(--accent-2); }
+
+  /* game */
+  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .seat-tabs { display: flex; gap: 6px; }
+  .seat-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .toolbar .grow { flex: 1; }
+  .meta { color: var(--muted); font-size: 12px; }
+
+  .banner {
+    border: 1px solid var(--accent-2); background: rgba(63,185,80,.12);
+    border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; font-weight: 600;
+  }
+  .banner.wait { border-color: var(--warn); background: rgba(210,153,34,.12); }
+
+  .board { display: grid; gap: 14px; }
+  .player {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px;
+  }
+  .player.own { border-color: #2b4a75; }
+  .player-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .player-head .who { font-weight: 700; }
+  .player-head .counts { color: var(--muted); font-size: 12px; margin-left: auto; display: flex; gap: 12px; flex-wrap: wrap; }
+  .zones { display: grid; grid-template-columns: 1.4fr 2fr; gap: 12px; }
+  .zone-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .slots { display: flex; gap: 8px; flex-wrap: wrap; }
+  .slot {
+    min-width: 132px; background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px;
+  }
+  .slot.empty { min-height: 58px; display: flex; align-items: center; color: var(--muted); font-size: 12px; justify-content: center; border-style: dashed; }
+  .slot .name { font-weight: 600; }
+  .slot .stats { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .hp { float: right; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .hp.hurt { color: var(--warn); }
+  .hand { display: flex; gap: 6px; flex-wrap: wrap; }
+  .card-chip {
+    background: #0b0f14; border: 1px solid var(--border); border-radius: 7px;
+    padding: 5px 8px; font-size: 12px; max-width: 190px; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .card-chip.energy { border-color: #6e7681; }
+  .zone-line { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .bottom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-top: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+  .action-group { margin-bottom: 12px; }
+  .action-group:last-child { margin-bottom: 0; }
+  .action-group .gtitle { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+  .action-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
+  .action {
+    text-align: left; max-width: 100%; display: inline-flex; gap: 8px; align-items: center;
+  }
+  .action .kind {
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
+  }
+  .action.k-attack { border-color: rgba(248,81,73,.55); }
+  .action.k-attack:hover:not(:disabled) { border-color: var(--danger); }
+  .action.k-end_or_done { border-color: rgba(210,153,34,.55); }
+  .action.k-end_or_done:hover:not(:disabled) { border-color: var(--warn); }
+  .empty-note { color: var(--muted); font-size: 13px; padding: 8px 0; }
+  .log { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
+  .log li { padding: 5px 0; border-bottom: 1px dashed #21262d; font-size: 12px; }
+  .log li:last-child { border-bottom: 0; }
+  .log .t { color: var(--muted); font-family: var(--mono); }
+  .log .k { color: #79c0ff; }
+  footer { margin-top: 26px; color: var(--muted); font-size: 11px; }
+  #toast {
+    position: fixed; right: 18px; bottom: 18px; max-width: 380px;
+    background: #21262d; border: 1px solid var(--danger); border-left: 4px solid var(--danger);
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; display: none; z-index: 20;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
+  }
+  @media (max-width: 860px) {
+    .deck-grid, .bottom, .zones { grid-template-columns: 1fr; }
+    main { padding: 14px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ct-arena</h1>
+  <span class="tag">本地左右手互搏 · ct-ui/1 · 无 AI</span>
+  <span class="spacer"></span>
+  <span class="tag mono" id="versionLine">loading…</span>
+</header>
+
+<main>
+  <section id="setup">
+    <h2>选择两副卡组</h2>
+    <p class="muted" style="margin-top:-4px">
+      可直接用内置卡组，或粘贴 / 上传 PTCGL 文本卡表（必须正好 60 张）。本地 hotseat，无需账号。
+    </p>
+    <div class="deck-grid">
+      <div class="deck-card" data-seat="0">
+        <h2>Player 0（先手视角）</h2>
+        <div class="row">
+          <select class="builtin" aria-label="Player 0 built-in deck"></select>
+          <label class="file">上传 .txt<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+        </div>
+        <textarea class="decktext" spellcheck="false" placeholder="留空则使用上面的内置卡组；或粘贴 PTCGL 卡表…"></textarea>
+        <div class="deck-meta muted"></div>
+      </div>
+      <div class="deck-card" data-seat="1">
+        <h2>Player 1（后手视角）</h2>
+        <div class="row">
+          <select class="builtin" aria-label="Player 1 built-in deck"></select>
+          <label class="file">上传 .txt<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+        </div>
+        <textarea class="decktext" spellcheck="false" placeholder="留空则使用上面的内置卡组；或粘贴 PTCGL 卡表…"></textarea>
+        <div class="deck-meta muted"></div>
+      </div>
+    </div>
+    <div class="setup-actions">
+      <button class="primary" id="startBtn">开始对局</button>
+      <button class="ghost" id="exampleBtn">载入示例卡组</button>
+      <label class="seed">Seed <input id="seedInput" type="number" min="0" max="9007199254740991" value="42"></label>
+      <span id="setupMsg"></span>
+    </div>
+  </section>
+
+  <section id="game" class="hidden">
+    <div class="toolbar">
+      <div class="seat-tabs" id="seatTabs"></div>
+      <button class="ghost" id="refreshBtn">刷新</button>
+      <span class="grow"></span>
+      <span class="meta" id="matchMeta"></span>
+      <button class="ghost" id="newGameBtn">新对局</button>
+    </div>
+    <div id="banner" class="banner hidden"></div>
+    <div class="board">
+      <article class="player" id="opponentPanel"></article>
+      <article class="player own" id="ownPanel"></article>
+    </div>
+    <div class="bottom">
+      <section class="panel">
+        <h3>可用动作</h3>
+        <div id="actions"></div>
+      </section>
+      <section class="panel">
+        <h3>事件</h3>
+        <ol class="log" id="log"></ol>
+      </section>
+    </div>
+  </section>
+
+  <footer>
+    ct-arena 骨架 · 卡表与规则由 <span class="mono">ct_engine</span> 提供 ·
+    对局状态仅存于本进程内存，重启即清空
+  </footer>
+</main>
+<div id="toast"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const state = {
+    cards: new Map(),
+    decks: [],
+    matchId: null,
+    snapshot: null,
+    seat: 0,
+    busy: false,
+    followActing: true,
+    version: null,
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[c]));
+
+  const CARD_KIND_LABEL = { 0: "宝可梦", 1: "训练家", 2: "能量" };
+  const PHASE_LABEL = { Setup: "开局", PlayerTurn: "行动", Finished: "结束" };
+  const EVENT_LABEL = {
+    ActionTaken: "行动", TurnStarted: "回合开始", AttackUsed: "使用招式",
+    PokemonKO: "宝可梦昏厥", PrizeTaken: "拿取奖赏", DeckShuffled: "洗牌",
+    GameFinished: "对局结束",
+  };
+  const WINNER_LABEL = { 0: "Player 0 获胜", 1: "Player 1 获胜", 2: "平局", 3: "需要突然死亡" };
+
+  const ACTION_GROUPS = [
+    { title: "出牌 / 手牌", kinds: ["play_hand_on_slot", "select_hand"] },
+    { title: "攻击", kinds: ["attack"] },
+    { title: "撤退", kinds: ["retreat_to_bench"] },
+    { title: "选择", kinds: ["select_bench", "select_prize", "select_active_energy"] },
+    { title: "结束", kinds: ["end_or_done"] },
+    { title: "其他（旧版引擎占位）", kinds: ["engine_index"] },
+  ];
+
+  function toast(message) {
+    const el = $("#toast");
+    el.textContent = message;
+    el.style.display = "block";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { el.style.display = "none"; }, 5000);
+  }
+
+  async function api(path, options = {}) {
+    const response = await fetch(path, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = data?.error?.message || data?.detail || response.statusText;
+      throw new Error(typeof message === "string" ? message : JSON.stringify(message));
+    }
+    return data;
+  }
+
+  function cardName(id) {
+    if (!id) return "—";
+    const card = state.cards.get(Number(id));
+    return card ? card.name : `#${id}`;
+  }
+
+  function cardChip(id, extraClass = "") {
+    return `<span class="card-chip ${extraClass}" title="card_def ${escapeHtml(id)}">${escapeHtml(cardName(id))}</span>`;
+  }
+
+  function slotHtml(slot, label) {
+    if (!slot || !slot.occupied) {
+      return `<div class="slot empty">${escapeHtml(label)} · 空</div>`;
+    }
+    const maxHp = slot.max_hp || 0;
+    const damage = slot.damage || 0;
+    const energy = (slot.energy_defs || []).map(cardName);
+    const tools = (slot.tool_defs || []).map(cardName);
+    const bits = [];
+    if (energy.length) bits.push("能量: " + energy.join(", "));
+    if (tools.length) bits.push("道具: " + tools.join(", "));
+    if (slot.conditions) bits.push(`状态码 ${slot.conditions}`);
+    return `
+      <div class="slot">
+        <span class="hp ${damage ? "hurt" : ""}">${damage}${maxHp ? " / " + maxHp : ""}</span>
+        <div class="name">${escapeHtml(cardName(slot.top_card_def))}</div>
+        <div class="stats">${escapeHtml(label)}${slot.retreat_cost ? " · 撤退 " + slot.retreat_cost : ""}</div>
+        ${bits.length ? `<div class="stats">${escapeHtml(bits.join(" · "))}</div>` : ""}
+      </div>`;
+  }
+
+  function benchHtml(slots) {
+    const occupied = (slots || []).filter((s) => s && s.occupied);
+    if (!occupied.length) return `<div class="slot empty">后备 · 空</div>`;
+    return occupied.map((s, i) => slotHtml(s, `后备 ${i + 1}`)).join("");
+  }
+
+  function playerHtml(view, own) {
+    const prefix = own ? "my" : "opp";
+    const hand = view[`${prefix}_hand`];
+    const handCount = own ? (hand || []).length : view.opp_hand_count;
+    const active = view[`${prefix}_active`];
+    const bench = view[`${prefix}_bench`];
+    const discards = view[`${prefix}_discard`] || [];
+    const lost = view[`${prefix}_lost_zone`] || [];
+    const prizesLeft = view[`${prefix}_prizes_left`];
+    const faceUp = (view[`${prefix}_face_up_prizes`] || []).filter((x) => x);
+    const deckCount = view[`${prefix}_deck_count`];
+    const handHtml = own
+      ? `<div class="hand">${(hand || []).map((id) => cardChip(id)).join("") || '<span class="muted">无手牌</span>'}</div>`
+      : `<div class="hand"><span class="card-chip">${handCount} 张手牌（背面）</span></div>`;
+    const stadium = view.stadium_def
+      ? `<span>竞技场: ${escapeHtml(cardName(view.stadium_def))}</span>` : "";
+    return `
+      <div class="player-head">
+        <span class="who">${own ? "你" : "对手"} · Player ${own ? view.viewer : 1 - view.viewer}</span>
+        <span class="counts">
+          <span>手牌 ${handCount}</span>
+          <span>牌库 ${deckCount}</span>
+          <span>奖赏 ${prizesLeft}${faceUp.length ? " (" + faceUp.map(cardName).join(", ") + ")" : ""}</span>
+        </span>
+      </div>
+      <div class="zones">
+        <div>
+          <div class="zone-title">场上</div>
+          <div class="slots">
+            ${slotHtml(active, "战斗场")}
+            ${benchHtml(bench)}
+          </div>
+        </div>
+        <div>
+          <div class="zone-title">${own ? "手牌" : "对手手牌"}</div>
+          ${handHtml}
+          <div class="zone-line">
+            <span>弃牌 ${discards.length}</span>
+            <span>迷失区 ${lost.length}</span>
+            ${stadium}
+            ${own ? `<span>本回合已贴能: ${view.my_energy_attached_this_turn ? "是" : "否"}</span>` : ""}
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function groupFor(kind) {
+    const known = new Set(ACTION_GROUPS.flatMap((g) => g.kinds));
+    const group = ACTION_GROUPS.find((g) => g.kinds.includes(kind));
+    return group || (known.has(kind) ? null : { title: "其他", kinds: [] });
+  }
+
+  function renderActions(snapshot) {
+    const actions = snapshot.actions || snapshot.legal_actions || [];
+    const box = $("#actions");
+    if (!actions.length) {
+      const acting = snapshot.view.acting_player;
+      const note = snapshot.is_over
+        ? "对局已结束。"
+        : acting == null
+          ? "当前没有待处理动作。"
+          : `等待 Player ${acting} 行动。点击上方座位标签可切换视角。`;
+      box.innerHTML = `<div class="empty-note">${escapeHtml(note)}</div>`;
+      return;
+    }
+    const groups = new Map();
+    for (const action of actions) {
+      const group = groupFor(action.kind) || { title: "其他", kinds: [] };
+      if (!groups.has(group.title)) groups.set(group.title, []);
+      groups.get(group.title).push(action);
+    }
+    const order = [...ACTION_GROUPS.map((g) => g.title), "其他"];
+    box.innerHTML = order.filter((t) => groups.has(t)).map((title) => `
+      <div class="action-group">
+        <div class="gtitle">${escapeHtml(title)}</div>
+        <div class="action-buttons">
+          ${groups.get(title).map((action) => `
+            <button class="action k-${escapeHtml(action.kind)}" data-action="${Number(action.index)}">
+              <span>${escapeHtml(action.label || ("Action " + action.index))}</span>
+              <span class="kind">${escapeHtml(action.kind)}</span>
+            </button>`).join("")}
+        </div>
+      </div>`).join("");
+  }
+
+  function renderLog(view) {
+    const events = view.events || [];
+    const list = $("#log");
+    if (!events.length) {
+      list.innerHTML = `<li class="muted">暂无事件</li>`;
+      return;
+    }
+    list.innerHTML = events.slice(-30).map((event) => {
+      const card = event.card_def ? ` · ${escapeHtml(cardName(event.card_def))}` : "";
+      const kind = EVENT_LABEL[event.kind] || event.kind;
+      return `<li><span class="t">#${event.seq} T${event.turn} P${event.actor}</span> <span class="k">${escapeHtml(kind)}</span>${card}</li>`;
+    }).join("");
+    list.scrollTop = list.scrollHeight;
+  }
+
+  function render() {
+    const snapshot = state.snapshot;
+    if (!snapshot) return;
+    const view = snapshot.view;
+    const acting = view.acting_player;
+    const phase = PHASE_LABEL[view.phase] || view.phase;
+
+    $("#matchMeta").textContent =
+      `match ${snapshot.match_id} · seq ${snapshot.seq} · turn ${view.turn} · ${phase}` +
+      (snapshot.pending ? ` · ${snapshot.pending.kind}` : "");
+
+    const tabs = $("#seatTabs");
+    tabs.innerHTML = [0, 1].map((seat) => `
+      <button class="seat-tab ${seat === state.seat ? "active" : ""}" data-seat="${seat}">
+        P${seat}${seat === acting ? " · 行动中" : ""}${snapshot.is_over ? "" : ""}
+      </button>`).join("");
+
+    const banner = $("#banner");
+    if (snapshot.is_over) {
+      banner.classList.remove("hidden", "wait");
+      banner.textContent = WINNER_LABEL[view.winner] || "对局结束";
+    } else {
+      banner.classList.remove("hidden", "wait");
+      const mine = acting === state.seat;
+      banner.classList.toggle("wait", !mine);
+      banner.textContent = mine
+        ? `轮到 Player ${state.seat} 行动 · ${snapshot.prompt?.prompt_type || snapshot.pending?.kind || "选择动作"}`
+        : `正在查看 Player ${state.seat} 视角；轮到 Player ${acting ?? "?"} 行动。`;
+    }
+
+    $("#opponentPanel").innerHTML = playerHtml(view, false);
+    $("#ownPanel").innerHTML = playerHtml(view, true);
+    renderActions(snapshot);
+    renderLog(view);
+  }
+
+  function applySnapshot(snapshot) {
+    state.snapshot = snapshot;
+    state.matchId = snapshot.match_id;
+    render();
+  }
+
+  async function refresh() {
+    if (!state.matchId) return;
+    const snapshot = await api(`/api/v1/matches/${state.matchId}/view?seat=${state.seat}`);
+    applySnapshot(snapshot);
+  }
+
+  async function act(index) {
+    if (state.busy || !state.snapshot || state.snapshot.is_over) return;
+    const snapshot = state.snapshot;
+    if (snapshot.view.acting_player !== state.seat) {
+      toast(`现在轮到 Player ${snapshot.view.acting_player} 行动`);
+      return;
+    }
+    state.busy = true;
+    document.querySelectorAll(".action").forEach((b) => { b.disabled = true; });
+    try {
+      const response = await api(`/api/v1/matches/${state.matchId}/actions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ seat: state.seat, action: index }),
+      });
+      const next = response.view?.acting_player;
+      if (!response.is_over && next != null && next !== state.seat) {
+        state.seat = next;
+        await refresh();
+      } else {
+        applySnapshot(response);
+      }
+    } catch (error) {
+      toast(error.message);
+      await refresh().catch(() => {});
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function switchSeat(seat) {
+    if (seat === state.seat) return;
+    state.seat = seat;
+    try {
+      await refresh();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function setupMessage(text, kind = "") {
+    const el = $("#setupMsg");
+    el.textContent = text;
+    el.className = kind;
+  }
+
+  async function parseIfPresent(textarea) {
+    const text = textarea.value.trim();
+    if (!text) return null;
+    const parsed = await api("/api/v1/decks/parse", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    return parsed.card_ids;
+  }
+
+  async function startMatch() {
+    const cards = $$(".deck-card");
+    const decks = [];
+    setupMessage("校验卡组…");
+    try {
+      for (const card of cards) {
+        const parsed = await parseIfPresent(card.querySelector(".decktext"));
+        decks.push(parsed || card.querySelector(".builtin").value);
+        card.querySelector(".deck-meta").textContent = parsed
+          ? `已解析 ${parsed.length} 张`
+          : `使用内置卡组: ${card.querySelector(".builtin").value}`;
+      }
+      setupMessage("创建对局…");
+      const seed = Number($("#seedInput").value) || 0;
+      const snapshot = await api("/api/v1/matches", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ p0_deck: decks[0], p1_deck: decks[1], seed }),
+      });
+      state.seat = snapshot.view.acting_player ?? 0;
+      applySnapshot(snapshot);
+      $("#setup").classList.add("hidden");
+      $("#game").classList.remove("hidden");
+      setupMessage("");
+    } catch (error) {
+      setupMessage(error.message, "error");
+    }
+  }
+
+  function bindSetup() {
+    $$(".deck-card").forEach((card) => {
+      const file = card.querySelector(".deckfile");
+      const textarea = card.querySelector(".decktext");
+      const meta = card.querySelector(".deck-meta");
+      file.addEventListener("change", async () => {
+        const chosen = file.files && file.files[0];
+        if (!chosen) return;
+        const text = await chosen.text();
+        textarea.value = text;
+        meta.textContent = `已读取 ${chosen.name}`;
+        try {
+          const parsed = await parseIfPresent(textarea);
+          if (parsed) meta.textContent = `${chosen.name} · 已解析 ${parsed.length} 张`;
+        } catch (error) {
+          meta.textContent = `解析失败: ${error.message}`;
+        }
+      });
+      textarea.addEventListener("input", () => {
+        meta.textContent = textarea.value.trim() ? "粘贴内容待开始对局时校验" : "将使用内置卡组";
+      });
+    });
+
+    $("#startBtn").addEventListener("click", startMatch);
+    $("#exampleBtn").addEventListener("click", async () => {
+      try {
+        const data = await api("/api/v1/decks/example");
+        $$(".decktext").forEach((textarea) => { textarea.value = data.text; });
+        $$(".deck-meta").forEach((meta) => { meta.textContent = "已载入示例卡表（60 张）"; });
+        setupMessage("示例卡组已填入两副；点“开始对局”。", "ok");
+      } catch (error) {
+        setupMessage(error.message, "error");
+      }
+    });
+    $("#newGameBtn").addEventListener("click", () => {
+      state.matchId = null;
+      state.snapshot = null;
+      $("#game").classList.add("hidden");
+      $("#setup").classList.remove("hidden");
+    });
+    $("#refreshBtn").addEventListener("click", () => refresh().catch((e) => toast(e.message)));
+  }
+
+  function bindGame() {
+    $("#seatTabs").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-seat]");
+      if (button) switchSeat(Number(button.dataset.seat));
+    });
+    $("#actions").addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (button) act(Number(button.dataset.action));
+    });
+  }
+
+  async function boot() {
+    bindSetup();
+    bindGame();
+    try {
+      const [cards, decks, version] = await Promise.all([
+        api("/api/v1/cards"),
+        api("/api/v1/decks"),
+        api("/api/v1/version").catch(() => null),
+      ]);
+      state.cards = new Map(cards.cards.map((card) => [Number(card.id), card]));
+      state.decks = Object.keys(decks.decks || {}).sort();
+      state.version = version;
+      $("#versionLine").textContent =
+        `ct-arena ${version?.ct_arena || "?"} · ct_engine ${version?.ct_engine || "?"} · ${state.cards.size} 张卡`;
+      $$(".deck-card").forEach((card) => {
+        const select = card.querySelector(".builtin");
+        select.innerHTML = state.decks.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+      });
+      const p0 = $$(".deck-card")[0].querySelector(".builtin");
+      const p1 = $$(".deck-card")[1].querySelector(".builtin");
+      if (state.decks.includes("fire")) p0.value = "fire";
+      if (state.decks.includes("water_grass")) p1.value = "water_grass";
+      if (p0.value === p1.value && state.decks.length > 1) {
+        p1.value = state.decks.find((d) => d !== p0.value);
+      }
+    } catch (error) {
+      setupMessage(`初始化失败: ${error.message}。请确认 ct_engine 已安装且服务已启动。`, "error");
+      $("#versionLine").textContent = "engine unavailable";
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

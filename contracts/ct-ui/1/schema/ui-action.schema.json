@@ -2,10 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ct-arena.dev/contracts/ct-ui/1/ui-action.schema.json",
   "title": "ct-ui/1 UiAction",
-  "description": "A human/machine readable legal action. Until ct-engine#6 emits semantic UiAction descriptors the kind is 'engine_index' and index is the discrete ct_engine action id.",
+  "description": "A human/machine readable legal action. Newer wheels emit semantic kinds (select_hand, play_hand_on_slot, attack, ...); older wheels emit 'engine_index'. Extra index fields are documented below.",
   "type": "object",
-  "additionalProperties": false,
-  "required": ["index", "kind"],
+  "additionalProperties": true,
+  "required": [
+    "index",
+    "kind"
+  ],
   "properties": {
     "index": {
       "type": "integer",
@@ -16,27 +19,97 @@
       "type": "string",
       "enum": [
         "engine_index",
+        "select_hand",
+        "select_bench",
+        "select_prize",
+        "select_active_energy",
+        "play_hand_on_slot",
+        "retreat_to_bench",
+        "attack",
+        "end_or_done",
+        "use_ability",
         "play_card",
         "attach_energy",
         "evolve",
-        "retreat",
-        "attack",
-        "use_ability",
         "choose_card",
         "choose_pokemon",
         "confirm",
         "pass"
       ]
     },
-    "label": { "type": "string", "maxLength": 200 },
+    "label": {
+      "type": "string",
+      "maxLength": 200
+    },
     "source": {
       "description": "Card or board slot the action originates from.",
-      "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string" }, { "type": "null" }]
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "target": {
       "description": "Card or board slot the action targets.",
-      "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string" }, { "type": "null" }]
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
-    "disabled": { "type": "boolean", "default": false }
+    "disabled": {
+      "type": "boolean",
+      "default": false
+    },
+    "card_def": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target_def": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "hand_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "slot_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bench_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "attack_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "target_player": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "prize_index": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "energy_index": {
+      "type": "integer",
+      "minimum": 0
+    }
   }
 }

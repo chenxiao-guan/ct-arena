@@ -7,6 +7,7 @@ Two supported paths today; Docker is gated on a reachable `ct-engine` wheel.
 ```bash
 # from the repo root; engine already installed from a local wheel
 python -m ct_arena --host 0.0.0.0 --port 8000
+# open http://127.0.0.1:8000/play for the local hotseat page
 ```
 
 Put a reverse proxy (Caddy/nginx) in front for TLS. Socket.IO needs WebSocket upgrade

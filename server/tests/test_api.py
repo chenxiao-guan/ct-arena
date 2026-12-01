@@ -168,7 +168,7 @@ def test_ai_vs_ai_play_until_finished(client):
 
 def test_invalid_deck_and_unknown_agent(client):
     bad_deck = client.post(
-        "/api/v1/matches", json={"p0_deck": ["too", "short"], "p1_deck": CARDS}
+        "/api/v1/matches", json={"p0_deck": [1, 2], "p1_deck": CARDS}
     )
     assert bad_deck.status_code == 400
     assert bad_deck.json()["error"]["code"] == "invalid_deck"

@@ -12,8 +12,8 @@ from typing import Any
 class FakeGame:
     def __init__(
         self,
-        deck_p0: Sequence[str],
-        deck_p1: Sequence[str],
+        deck_p0: Sequence[int],
+        deck_p1: Sequence[int],
         seed: int,
         *,
         max_steps: int = 6,
