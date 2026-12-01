@@ -91,6 +91,10 @@ def test_card_catalog_and_decklist_parse(client):
     assert len(catalog) > 1000
     assert any(card["name"] == "Emberling" for card in catalog)
     assert any(card.get("image") for card in catalog), "public card art URLs should be attached"
+    with_art = next(card for card in catalog if card.get("image"))
+    assert with_art["image"] == f"/api/v1/card-images/{with_art['id']}", "UI must use the proxy"
+    assert with_art["image_source"].startswith("https://assets.tcgdex.net/")
+    assert not any(card["name"] == "Emberling" and card.get("image") for card in catalog)
 
     example = client.get("/api/v1/decks/example")
     assert example.status_code == 200

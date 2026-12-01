@@ -14,6 +14,13 @@ services:
       CT_ARENA_CORS_ORIGINS: ${CT_ARENA_CORS_ORIGINS:-*}
       CT_ARENA_ALLOW_OMNISCIENT: ${CT_ARENA_ALLOW_OMNISCIENT:-0}
       CT_ARENA_MAX_MATCHES: ${CT_ARENA_MAX_MATCHES:-64}
+      CT_ARENA_IMAGE_CACHE: /home/arena/.cache/ct-arena/card-images
+    volumes:
+      # Disposable card-art cache; keep it so restarts do not refetch every image.
+      - arena-cache:/home/arena/.cache/ct-arena
     ports:
       - "8000:8000"
     restart: unless-stopped
+
+volumes:
+  arena-cache:

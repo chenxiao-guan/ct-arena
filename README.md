@@ -96,15 +96,24 @@ Open **http://127.0.0.1:8000/play**.
 4. Click a card to open its full art and metadata.
 5. “刷新” re-fetches the current view; “新对局” returns to deck setup.
 
-The page is a single static HTML file with no build step. Card art is loaded from public
-TCGdex URLs (no images are bundled); 13 custom/fictional cards have no public art and fall
-back to a text tile. All match state is in-process and disappears on restart.
+The page is a single static HTML file with no build step. Card art is **proxied by the
+arena** (`/api/v1/card-images/<card_id>`): the server fetches it from the public TCGdex CDN
+once, caches it under `~/.cache/ct-arena/card-images` (override with
+`CT_ARENA_IMAGE_CACHE`), and serves it same-origin. Browsers therefore never need direct
+access to `assets.tcgdex.net`, which matters on networks that block or throttle it. 13
+custom/fictional cards have no public art and fall back to a text tile. All match state is
+in-process and disappears on restart.
 
 ### Card art and battle log
 
-- `GET /api/v1/cards` includes an `image` base URL when TCGdex knows the card name. Append
-  `/low.webp` (tiles) or `/high.webp` (preview). Regenerate the mapping with
-  `python scripts/gen_card_images.py` (needs network + `ct_engine`).
+- `GET /api/v1/cards` includes `image` (what the UI loads) and `image_source` (the public CDN
+  base URL, kept for attribution/debugging) when TCGdex knows the card name. With the proxy
+  on, `image` is `/api/v1/card-images/<id>`; append `?size=low` (tiles) or `?size=high`
+  (preview). `CT_ARENA_IMAGE_PROXY=0` restores direct CDN URLs for clients that can reach it.
+- The cache is lazy and disposable: nothing is committed to the repo and nothing ships in
+  the wheel. Delete the directory (or call `ct_arena.images.clear_cache()`) to force a
+  refetch. Regenerate the card-name → URL mapping with `python scripts/gen_card_images.py`
+  (needs network + `ct_engine`).
 - `GET /api/v1/matches/{id}/log?seat=` returns the arena battle log: submitted actions,
   engine turn/KO/prize/shuffle events, damage/energy notes, and coin results.
 - **Coin results are inferred** from public before/after state changes for Crushing Hammer,
@@ -141,7 +150,8 @@ Deck values are either a `builtin_decks()` key (`fire`, `water_grass`, `Charizar
 | `GET` | `/api/v1/version` | `ct-arena` / `ct-engine` / protocol versions |
 | `GET` | `/api/v1/decks` | Built-in deck names and sizes |
 | `GET` | `/api/v1/agents` | Registered agent ids |
-| `GET` | `/api/v1/cards` | Card metadata + public image URL base for the UI |
+| `GET` | `/api/v1/cards` | Card metadata + `image` / `image_source` for the UI |
+| `GET` | `/api/v1/card-images/{card_id}?size=low\|high` | Proxied, disk-cached card art (404 when unavailable) |
 | `GET` | `/api/v1/decks/example` | Valid 60-card PTCGL example text |
 | `POST` | `/api/v1/decks/parse` | Parse PTCGL text → 60 engine card ids |
 | `POST` | `/api/v1/matches` | Create a match (`p0_deck`, `p1_deck`, `seed`, `p0_agent`, `p1_agent`); mode is derived |

@@ -370,11 +370,18 @@
     return card && card.image ? card.image : null;
   }
 
-  function cardArtHtml(id, extraClass = "") {
+  // Arena proxy paths take a ?size= query; absolute CDN URLs append /<size>.webp.
+  function cardImageSrc(id, size) {
     const base = cardImageBase(id);
+    if (!base) return null;
+    return base.startsWith("/") ? `${base}?size=${size}` : `${base}/${size}.webp`;
+  }
+
+  function cardArtHtml(id, extraClass = "") {
+    const src = cardImageSrc(id, "low");
     const name = cardName(id);
-    return `<span class="card-art ${extraClass} ${base ? "" : "noimg"}">
-      ${base ? `<img loading="lazy" src="${escapeHtml(base)}/low.webp" alt="" onerror="this.style.display='none';this.parentElement.classList.add('noimg')">` : ""}
+    return `<span class="card-art ${extraClass} ${src ? "" : "noimg"}">
+      ${src ? `<img loading="lazy" src="${escapeHtml(src)}" alt="" onerror="this.style.display='none';this.parentElement.classList.add('noimg')">` : ""}
       <span class="card-art-name">${escapeHtml(name)}</span>
     </span>`;
   }
@@ -730,8 +737,9 @@
     if (!card) return;
     const modal = $("#cardModal");
     const image = $("#modalImage");
-    if (card.image) {
-      image.src = `${card.image}/high.webp`;
+    const modalSrc = cardImageSrc(id, "high");
+    if (modalSrc) {
+      image.src = modalSrc;
       image.classList.remove("hidden");
     } else {
       image.removeAttribute("src");

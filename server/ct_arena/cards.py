@@ -24,17 +24,25 @@ def image_map() -> dict[str, str]:
     return images if isinstance(images, dict) else {}
 
 
-@lru_cache(maxsize=1)
-def card_catalog() -> list[dict[str, Any]]:
-    """Engine card catalog plus an ``image`` field (base URL or absent)."""
+@lru_cache(maxsize=2)
+def card_catalog(proxy: bool = True) -> list[dict[str, Any]]:
+    """Engine card catalog plus art fields.
+
+    ``image`` is the URL the web client should load. With the proxy on (default) it is a
+    same-origin arena path (``/api/v1/card-images/<id>``), so clients never need to reach
+    the card CDN. ``image_source`` always keeps the public CDN base URL for attribution
+    and debugging. Both fields are absent for cards TCGdex does not know.
+    """
     from .engine import card_catalog as load_catalog
 
     images = image_map()
     cards = load_catalog()
     for card in cards:
         url = images.get(card.get("name", ""))
-        if url:
-            card["image"] = url
+        if not url:
+            continue
+        card["image_source"] = url
+        card["image"] = f"/api/v1/card-images/{card['id']}" if proxy else url
     return cards
 
 

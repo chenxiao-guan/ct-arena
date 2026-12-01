@@ -22,6 +22,7 @@ from .decks import (
 )
 from .engine import GameFactory, engine_info, load_game_factory
 from .errors import ArenaError, OracleDisabled
+from .images import load as load_image
 from .match import Match, MatchRegistry, Seat, new_match_id
 from .protocol import build_event_log
 from .settings import Settings
@@ -160,9 +161,33 @@ def create_app(
     def list_cards(request: Request) -> dict[str, Any]:
         catalog = getattr(request.app.state, "cards", None)
         if catalog is None:
-            catalog = card_catalog()
+            catalog = card_catalog(request.app.state.settings.image_proxy)
             request.app.state.cards = catalog
         return {"cards": catalog}
+
+    @app.get("/api/v1/card-images/{card_id}", include_in_schema=False)
+    def card_image(
+        card_id: int,
+        request: Request,
+        size: Annotated[str, Query(pattern="^(low|high)$")] = "low",
+    ) -> FileResponse:
+        """Proxy card art through the arena, caching it on first use.
+
+        Clients hit this instead of the public CDN, so a blocked or throttled
+        ``assets.tcgdex.net`` no longer breaks the board. Returns 404 when the card has no
+        public art (custom/fictional cards) or the upstream fetch failed.
+        """
+        settings = request.app.state.settings
+        if not settings.image_proxy:
+            raise HTTPException(status_code=404, detail="card image proxy is disabled")
+        path = load_image(card_id, size, settings.image_cache_path())
+        if path is None:
+            raise HTTPException(status_code=404, detail="card image unavailable")
+        return FileResponse(
+            path,
+            media_type="image/webp",
+            headers={"cache-control": "public, max-age=31536000, immutable"},
+        )
 
     @app.get("/api/v1/decks/example")
     def example_deck() -> dict[str, Any]:

@@ -42,6 +42,18 @@ Do not copy `ct-engine` sources into the image; install the wheel.
 | `CT_ARENA_ALLOW_OMNISCIENT` | `0` | **Leaks hidden information.** Local analysis only |
 | `CT_ARENA_MAX_MATCHES` | `64` | In-memory match cap |
 | `CT_ARENA_LOG_LEVEL` | `info` | uvicorn log level |
+| `CT_ARENA_IMAGE_PROXY` | `1` | Proxy card art through the server (disk-cached) |
+| `CT_ARENA_IMAGE_CACHE` | `~/.cache/ct-arena/card-images` | Card art cache directory (disposable) |
+
+## Card art cache
+
+Card art is proxied by the arena and cached on disk, so clients (and their networks) never
+talk to `assets.tcgdex.net`. The cache directory is configurable and disposable: delete it
+to reclaim space, and the next page view refetches what it needs (~12 KB per tile, ~60 KB
+per preview; a fully explored catalog is roughly 150 MB). The container still needs outbound
+HTTPS to the CDN the first time a card is shown; if the host is offline, tiles fall back to
+text rather than breaking the board. `CT_ARENA_IMAGE_PROXY=0` switches back to direct CDN
+URLs in `/api/v1/cards`.
 
 ## Security caveat
 

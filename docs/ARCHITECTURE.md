@@ -117,8 +117,17 @@ surface as `illegal_action`; the server never lets an agent submit outside the l
 
 Card metadata comes from the engine (`all_card_data()`); image URLs come from a generated
 JSON map (`scripts/gen_card_images.py`, TCGdex public assets) keyed by card name. The arena
-only stores URLs, never images. Custom/fictional cards absent from TCGdex fall back to a text
-tile. The page appends `/low.webp` for tiles and `/high.webp` for the preview modal.
+stores only URLs, never images. Custom/fictional cards absent from TCGdex fall back to a text
+tile.
+
+Browsers do not load the CDN directly. `GET /api/v1/card-images/{card_id}?size=low|high`
+fetches the public image on first use, validates it, writes it atomically to a disposable
+cache (`CT_ARENA_IMAGE_CACHE`, default `~/.cache/ct-arena/card-images`), and serves it
+same-origin with an immutable cache header. This keeps art working for clients whose network
+blocks or throttles `assets.tcgdex.net`, and gives repeat loads ~1 ms latency. Concurrent
+requests for the same file are serialized by a per-file lock; an upstream failure returns
+404 so the UI degrades to a text tile instead of a broken image. Nothing is bundled in the
+repository or the wheel, so the license/attribution story is unchanged.
 
 The engine's `EventLog` has no coin-flip event, so the arena infers coin results from public
 before/after state changes for Crushing Hammer, Pokémon Catcher, Energy Sticker and coin-flip

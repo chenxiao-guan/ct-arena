@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 def _env_bool(name: str, default: bool = False) -> bool:
@@ -44,6 +45,8 @@ class Settings:
     allow_omniscient: bool = False
     max_matches: int = 64
     log_level: str = "info"
+    image_proxy: bool = True
+    image_cache_dir: str = "~/.cache/ct-arena/card-images"
     extra: dict[str, str] = field(default_factory=dict)
 
     @classmethod
@@ -55,4 +58,10 @@ class Settings:
             allow_omniscient=_env_bool("CT_ARENA_ALLOW_OMNISCIENT", False),
             max_matches=_env_int("CT_ARENA_MAX_MATCHES", 64),
             log_level=os.environ.get("CT_ARENA_LOG_LEVEL", "info"),
+            image_proxy=_env_bool("CT_ARENA_IMAGE_PROXY", True),
+            image_cache_dir=os.environ.get("CT_ARENA_IMAGE_CACHE", "~/.cache/ct-arena/card-images"),
         )
+
+    def image_cache_path(self) -> Path:
+        """Expanded cache directory for proxied card art."""
+        return Path(self.image_cache_dir).expanduser()
