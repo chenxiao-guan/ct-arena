@@ -90,6 +90,7 @@ def test_card_catalog_and_decklist_parse(client):
     catalog = cards.json()["cards"]
     assert len(catalog) > 1000
     assert any(card["name"] == "Emberling" for card in catalog)
+    assert any(card.get("image") for card in catalog), "public card art URLs should be attached"
 
     example = client.get("/api/v1/decks/example")
     assert example.status_code == 200
@@ -115,3 +116,23 @@ def test_explicit_card_id_decks(client):
     )
     assert created.status_code == 201, created.text
     assert created.json()["match_id"]
+
+
+def test_snapshot_log_after_action(client):
+    created = client.post(
+        "/api/v1/matches",
+        json={"p0_deck": "fire", "p1_deck": "water_grass", "seed": 42},
+    )
+    assert created.status_code == 201
+    snapshot = created.json()
+    match_id = snapshot["match_id"]
+    action = snapshot["actions"][0]["index"]
+
+    advanced = client.post(
+        f"/api/v1/matches/{match_id}/actions", json={"seat": 0, "action": action}
+    ).json()
+    assert advanced["log"], "snapshot should include battle log entries"
+    assert advanced["log"][0]["type"] == "action"
+
+    log = client.get(f"/api/v1/matches/{match_id}/log?seat=0").json()
+    assert log["entries"][0]["type"] == "action"

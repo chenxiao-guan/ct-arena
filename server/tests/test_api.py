@@ -98,6 +98,21 @@ def test_unknown_match_is_404(client):
     assert response.json()["error"]["code"] == "match_not_found"
 
 
+def test_action_log_and_log_endpoint(client, match_id):
+    response = client.post(
+        f"/api/v1/matches/{match_id}/actions", json={"seat": 0, "action": 0}
+    )
+    assert response.status_code == 200, response.text
+    snapshot = response.json()
+    assert snapshot["log"], "snapshot must carry the battle log"
+    assert snapshot["log"][0]["type"] == "action"
+    assert snapshot["log"][0]["seat"] == 0
+
+    log = client.get(f"/api/v1/matches/{match_id}/log?seat=0").json()
+    assert log["seat"] == 0
+    assert any(entry["type"] == "action" for entry in log["entries"])
+
+
 def test_events_endpoint_is_scoped_and_schema_valid(client, match_id):
     client.post(f"/api/v1/matches/{match_id}/actions", json={"seat": 0, "action": 0})
     payload = client.get(f"/api/v1/matches/{match_id}/events?seat=0").json()

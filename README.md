@@ -8,12 +8,12 @@ web UI fork.
 around it: transport, rooms/sessions, agent hosting, the Twinleaf protocol adapter, and
 deployment. The split is tracked in [ct-engine#6](https://github.com/chenxiao-guan/ct-engine/issues/6).
 
-> **Status: local hotseat demo works.** `python -m ct_arena` serves a self-contained page at
-> `/play`: paste/upload two PTCGL decklists (or pick built-in decks), start a match, and play
-> both seats in one browser. When the installed `ct_engine` wheel exposes the engine-side
-> `ct-ui/1` API (`Game.ui_snapshot` / `action_descriptors`), the page shows semantic action
-> labels; older wheels fall back to raw indices. Twinleaf fork, persistence, replay/undo,
-> auth, and the AI product flow are still pending — see
+> **Status: local hotseat demo works with card art and a battle log.** `python -m ct_arena`
+> serves a self-contained page at `/play`: paste/upload two PTCGL decklists (or pick built-in
+> decks), start a match, and play both seats in one browser. It uses `ct-engine==0.2.0`
+> (Standard 100% / GHIJ), semantic actions, card images from a public CDN, and an action log
+> with inferred coin results. Twinleaf fork, persistence, replay/undo, auth, and the AI
+> product flow are still pending — see
 > [issue #1](https://github.com/chenxiao-guan/ct-arena/issues/1).
 
 ## Layers
@@ -55,36 +55,27 @@ seat. The omniscient view is only reachable through an opt-in route that is disa
 | `docs/ARCHITECTURE.md` | Layer boundaries, protocol flow, roadmap |
 | `.github/workflows/` | Python lint/test and web build CI |
 
-## Install the engine (not on PyPI yet)
+## Install the engine
 
-`ct-engine==0.1.0` is declared in `pyproject.toml`, but its wheel is not published to PyPI.
-Until it is, install it locally first — **never copy engine sources into this repo**.
+`ct-engine==0.2.0` is declared in `pyproject.toml` and published on PyPI. If your pip is
+configured with a mirror that lags behind, install from PyPI explicitly:
 
 ```bash
-# Option A: install a locally built wheel (fast, no Rust toolchain needed)
-pip install /path/to/ct-engine/dist/ct_engine-0.1.0-*.whl
-
-# Option B: develop the engine from source (rebuilds the PyO3 module)
-cd /path/to/ct-engine/py && maturin develop --release
-
-# Then install ct-arena; pip sees ct-engine as already satisfied
+pip install --index-url https://pypi.org/simple "ct-engine==0.2.0"
 pip install -e ".[dev]"
 ```
 
-If `ct-engine` is already installed, plain `pip install -e ".[dev]"` succeeds offline-style.
-The exact pin is deliberate: the `ct-ui/1` shapes and adapter mirror the engine serialization.
-
-**Semantic action labels** (e.g. “Attach Basic Fire Energy to Charizard ex”) require a wheel
-that includes the engine-side `ct-ui/1` API (`Game.ui_snapshot`, `Game.action_descriptors`).
-Build it with Option B above, or:
+Local alternative (same idea, never copy engine sources into this repo):
 
 ```bash
-cd /path/to/ct-engine
-maturin build --release -m py/Cargo.toml -o dist/
-pip install --force-reinstall dist/ct_engine-0.1.0-*.whl
+pip install /path/to/ct-engine/dist/ct_engine-0.2.0-*.whl
+# or, for engine development:
+cd /path/to/ct-engine/py && maturin develop --release
 ```
 
-Without that API the page still runs, but buttons fall back to `Action <index>`.
+**Semantic action labels** (e.g. “Attach Basic Fire Energy to Charizard ex”) require the
+engine-side `ct-ui/1` API (`Game.ui_snapshot`, `Game.action_descriptors`), which 0.2.0 has.
+Very old 0.1.0 wheels still run, but buttons fall back to `Action <index>`.
 
 ## Run the server
 
@@ -102,14 +93,28 @@ Open **http://127.0.0.1:8000/play**.
 2. Set a seed and click “开始对局”.
 3. The page follows the acting seat. Click any action button to submit it; the next seat's
    view loads automatically. Use the `P0` / `P1` tabs to inspect either side.
-4. “刷新” re-fetches the current view; “新对局” returns to deck setup.
+4. Click a card to open its full art and metadata.
+5. “刷新” re-fetches the current view; “新对局” returns to deck setup.
 
-The page is a single static HTML file with no build step and no CDN. It talks to the same
-REST API listed below. All state is in-process and disappears on restart.
+The page is a single static HTML file with no build step. Card art is loaded from public
+TCGdex URLs (no images are bundled); 13 custom/fictional cards have no public art and fall
+back to a text tile. All match state is in-process and disappears on restart.
+
+### Card art and battle log
+
+- `GET /api/v1/cards` includes an `image` base URL when TCGdex knows the card name. Append
+  `/low.webp` (tiles) or `/high.webp` (preview). Regenerate the mapping with
+  `python scripts/gen_card_images.py` (needs network + `ct_engine`).
+- `GET /api/v1/matches/{id}/log?seat=` returns the arena battle log: submitted actions,
+  engine turn/KO/prize/shuffle events, damage/energy notes, and coin results.
+- **Coin results are inferred** from public before/after state changes for Crushing Hammer,
+  Pokémon Catcher, Energy Sticker, and coin-flip attack extras. They are marked `inferred:
+  true` in the log and “推断” in the UI. `ct-engine==0.2.0` does not emit a coin-flip event
+  yet, so ambiguous cases say `unknown` rather than guessing.
 
 ```bash
 curl -s localhost:8000/healthz
-# {"status":"ok","engine":"ct_engine 0.1.0",...}
+# {"status":"ok","engine":"ct_engine 0.2.0",...}
 
 curl -s -X POST localhost:8000/api/v1/matches \
   -H 'content-type: application/json' \
@@ -136,7 +141,7 @@ Deck values are either a `builtin_decks()` key (`fire`, `water_grass`, `Charizar
 | `GET` | `/api/v1/version` | `ct-arena` / `ct-engine` / protocol versions |
 | `GET` | `/api/v1/decks` | Built-in deck names and sizes |
 | `GET` | `/api/v1/agents` | Registered agent ids |
-| `GET` | `/api/v1/cards` | Card metadata catalog for the UI |
+| `GET` | `/api/v1/cards` | Card metadata + public image URL base for the UI |
 | `GET` | `/api/v1/decks/example` | Valid 60-card PTCGL example text |
 | `POST` | `/api/v1/decks/parse` | Parse PTCGL text → 60 engine card ids |
 | `POST` | `/api/v1/matches` | Create a match (`p0_deck`, `p1_deck`, `seed`, `p0_agent`, `p1_agent`); mode is derived |
@@ -144,7 +149,8 @@ Deck values are either a `builtin_decks()` key (`fire`, `water_grass`, `Charizar
 | `GET` | `/api/v1/matches/{id}` | Match metadata |
 | `GET` | `/api/v1/matches/{id}/view?seat=` | Fog-isolated `ct-ui/1` snapshot |
 | `GET` | `/api/v1/matches/{id}/legal?seat=` | Legal actions for that seat |
-| `GET` | `/api/v1/matches/{id}/events?seat=` | Visibility-filtered event log |
+| `GET` | `/api/v1/matches/{id}/events?seat=` | Visibility-filtered engine event log |
+| `GET` | `/api/v1/matches/{id}/log?seat=` | Arena battle log (actions, inferred coins, notes, events) |
 | `POST` | `/api/v1/matches/{id}/actions` | Submit one action |
 | `POST` | `/api/v1/matches/{id}/ai-step` | Let the seat's agent play one action |
 | `GET` | `/api/v1/matches/{id}/oracle?seat=` | Ground truth; **403 unless `CT_ARENA_ALLOW_OMNISCIENT=1`** |

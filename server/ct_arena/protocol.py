@@ -60,6 +60,7 @@ def build_snapshot(
     is_over: bool,
     seats: Mapping[int, Mapping[str, Any]],
     engine_snapshot: Mapping[str, Any] | None = None,
+    log: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     winner = view.get("winner")
     envelope: dict[str, Any] = {
@@ -90,6 +91,8 @@ def build_snapshot(
         bool(envelope["view"].get("pending_is_mine", False)),
     )
     envelope["seats"] = build_seat_descriptors(seats)
+    if log is not None:
+        envelope["log"] = [dict(entry) for entry in log]
     return envelope
 
 

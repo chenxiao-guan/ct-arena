@@ -15,19 +15,19 @@ headers and, if you scale past one worker, sticky sessions.
 
 ## 2. Docker / Compose (blocked until the wheel is published or hosted)
 
-`ct-engine` is not on PyPI, so the default `CT_ENGINE_SPEC=ct-engine==0.1.0` cannot be
-resolved by a clean builder. Until that changes, pass a URL the build container can fetch:
+`ct-engine==0.2.0` is on PyPI, so the default spec resolves. If the build host uses a
+lagging mirror, pass a PyPI index or a wheel URL the build container can fetch:
 
 ```bash
 # build from the repository root
 docker build -f deploy/Dockerfile \
-  --build-arg CT_ENGINE_SPEC='<wheel-url-or-index-spec>' \
+  --build-arg CT_ENGINE_SPEC='ct-engine==0.2.0' \
   -t ct-arena:dev .
 
 docker run --rm -p 8000:8000 ct-arena:dev
 
 # or:
-CT_ENGINE_SPEC='<wheel-url>' docker compose -f deploy/compose.yaml up --build
+CT_ENGINE_SPEC='ct-engine==0.2.0' docker compose -f deploy/compose.yaml up --build
 ```
 
 Do not copy `ct-engine` sources into the image; install the wheel.

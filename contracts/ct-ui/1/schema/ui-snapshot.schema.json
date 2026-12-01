@@ -176,6 +176,14 @@
     "oldest_event_seq": {
       "type": "integer",
       "minimum": 0
+    },
+    "log": {
+      "type": "array",
+      "description": "Arena battle log: action descriptors, inferred coin flips, engine events and state notes.",
+      "items": {
+        "type": "object",
+        "additionalProperties": true
+      }
     }
   },
   "$defs": {

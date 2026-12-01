@@ -23,8 +23,8 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install
-        # ct-engine 0.1.0 is not on PyPI yet, so --no-deps + explicit runtime/dev deps.
-        # Switch to `pip install -e ".[dev]"` once the wheel is published.
+        # Engine-free CI: install arena deps explicitly and skip the native wheel.
+        # Engine smoke tests skip themselves when ct_engine is absent.
         run: |
           python -m pip install --upgrade pip
           python -m pip install --no-deps -e .

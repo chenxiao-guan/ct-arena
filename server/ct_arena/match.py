@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from .agents.base import Agent
+from .battle_log import build_entries, find_descriptor
 from .engine import GameHandle
 from .errors import (
     IllegalAction,
@@ -62,6 +63,7 @@ class Match:
     created_at: float = field(default_factory=time.time)
     seq: int = 0
     history: list[int] = field(default_factory=list)
+    log: list[dict[str, Any]] = field(default_factory=list)
     _lock: threading.RLock = field(default_factory=threading.RLock, repr=False)
 
     @property
@@ -90,6 +92,52 @@ class Match:
             return None
         return self.game.ui_snapshot(seat)
 
+    def _descriptor(self, seat: int, action: int) -> dict[str, Any]:
+        snapshot = self._engine_snapshot(seat)
+        return find_descriptor(snapshot.get("actions") if snapshot else None, action)
+
+    def _record_action(
+        self,
+        seat: int,
+        descriptor: Mapping[str, Any],
+        before: Mapping[str, Any],
+        after: Mapping[str, Any],
+    ) -> None:
+        self.log.extend(
+            build_entries(
+                actor=seat,
+                seq=self.seq,
+                descriptor=descriptor,
+                before=before,
+                after=after,
+            )
+        )
+        if len(self.log) > 500:
+            self.log = self.log[-500:]
+
+    def visible_log(self, seat: int) -> list[dict[str, Any]]:
+        with self._lock:
+            self._seat(seat)
+            entries: list[dict[str, Any]] = []
+            for entry in self.log:
+                visibility = entry.get("visibility", "public")
+                if visibility == "public" or entry.get("seat") == seat:
+                    entries.append(dict(entry))
+                elif visibility == "player" and entry.get("type") == "action":
+                    # Keep the other seat's log informative without revealing the card.
+                    redacted = dict(entry)
+                    redacted.update(
+                        {
+                            "label": "对手完成一次手牌选择",
+                            "card": None,
+                            "card_def": None,
+                            "redacted": True,
+                            "visibility": "public",
+                        }
+                    )
+                    entries.append(redacted)
+            return entries
+
     def snapshot(self, seat: int) -> dict[str, Any]:
         with self._lock:
             self._seat(seat)
@@ -105,6 +153,7 @@ class Match:
                 is_over=self.game.is_over(),
                 seats={s.index: s.as_payload() for s in self.seats},
                 engine_snapshot=engine_snapshot,
+                log=self.visible_log(seat),
             )
 
     def view(self, seat: int) -> dict[str, Any]:
@@ -141,9 +190,12 @@ class Match:
             legal = self.game.legal_actions()
             if action not in legal:
                 raise IllegalAction(f"action {action} is not legal at seq {self.seq}")
+            before = self.game.view(seat)
+            descriptor = self._descriptor(seat, action)
             self.game.step(action)
             self.history.append(int(action))
             self.seq += 1
+            self._record_action(seat, descriptor, before, self.game.view(seat))
             return self.snapshot(seat)
 
     def ai_step(self, seat: int) -> dict[str, Any]:
@@ -165,9 +217,12 @@ class Match:
                 raise IllegalAction(
                     f"agent {agent.id!r} chose illegal action {action} at seq {self.seq}"
                 )
+            before = self.game.view(seat)
+            descriptor = self._descriptor(seat, action)
             self.game.step(action)
             self.history.append(int(action))
             self.seq += 1
+            self._record_action(seat, descriptor, before, self.game.view(seat))
             return self.snapshot(seat)
 
     def summary(self) -> dict[str, Any]:

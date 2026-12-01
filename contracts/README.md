@@ -30,6 +30,9 @@ still owned by ct-engine#6 and will change the contract:
    `Game.observe_view(seat)` directly. Once the engine stabilizes a dedicated UI struct,
    this envelope can narrow its `view` definition.
 
+Snapshots also carry an arena-owned `log` array (actions, engine events, state notes and
+inferred coin results); it is not part of the engine snapshot body.
+
 `view.additionalProperties` is therefore `true`: core fields are required and validated,
 unknown engine fields pass through. Everything outside `view` is closed
 (`additionalProperties: false`) so the arena cannot silently leak a new top-level field.

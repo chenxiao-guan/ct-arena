@@ -24,10 +24,9 @@ classifiers = [
 
 # ct-engine ships the deterministic rules engine (Rust + PyO3) as the `ct_engine`
 # Python module. It is pinned exactly: the ct-ui/1 contract and the server adapter
-# depend on its serialization shape. The wheel is not on PyPI yet — see README
-# "Install the engine" for the local-wheel / maturin develop workflow.
+# depend on its serialization shape. 0.2.0 is the Standard-100% release.
 dependencies = [
-  "ct-engine==0.1.0",
+  "ct-engine==0.2.0",
   "fastapi>=0.115,<1.0",
   "uvicorn[standard]>=0.30,<1.0",
   "python-socketio>=5.11,<6.0",
@@ -59,7 +58,7 @@ where = ["server"]
 include = ["ct_arena*"]
 
 [tool.setuptools.package-data]
-ct_arena = ["static/*.html"]
+ct_arena = ["static/*.html", "static/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["server/tests"]

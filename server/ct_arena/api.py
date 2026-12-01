@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from . import PROTOCOL, __version__
 from .agents import AgentRegistry, default_registry
+from .cards import card_catalog
 from .decks import (
     EXAMPLE_DECKLIST,
     builtin_deck_index,
@@ -19,7 +20,7 @@ from .decks import (
     parse_decklist,
     resolve_deck,
 )
-from .engine import GameFactory, card_catalog, engine_info, load_game_factory
+from .engine import GameFactory, engine_info, load_game_factory
 from .errors import ArenaError, OracleDisabled
 from .match import Match, MatchRegistry, Seat, new_match_id
 from .protocol import build_event_log
@@ -222,6 +223,16 @@ def create_app(
     def get_events(match_id: str, seat: SeatQuery) -> dict[str, Any]:
         match = app.state.registry.get(match_id)
         return build_event_log(match_id=match.id, seat=seat, events=match.events(seat))
+
+    @app.get("/api/v1/matches/{match_id}/log")
+    def get_log(match_id: str, seat: SeatQuery) -> dict[str, Any]:
+        match = app.state.registry.get(match_id)
+        return {
+            "protocol": PROTOCOL,
+            "match_id": match.id,
+            "seat": seat,
+            "entries": match.visible_log(seat),
+        }
 
     @app.post("/api/v1/matches/{match_id}/actions")
     def submit_action(match_id: str, body: ActionRequest) -> dict[str, Any]:

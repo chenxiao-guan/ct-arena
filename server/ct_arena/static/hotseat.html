@@ -146,6 +146,74 @@
     border-radius: 8px; padding: 10px 14px; font-size: 13px; display: none; z-index: 20;
     box-shadow: 0 8px 24px rgba(0,0,0,.45);
   }
+
+  /* card art */
+  .card-tile {
+    display: inline-flex; flex-direction: column; gap: 4px; align-items: stretch;
+    width: 78px; padding: 0; border: 0; background: transparent; color: var(--text);
+    cursor: pointer; text-align: left;
+  }
+  .card-tile:hover .card-art { border-color: var(--accent); transform: translateY(-2px); }
+  .card-tile.facedown {
+    height: 108px; border-radius: 8px; border: 1px solid var(--border);
+    background:
+      repeating-linear-gradient(45deg, #1b2330 0 6px, #141b25 6px 12px);
+    box-shadow: inset 0 0 0 3px #0b0f14;
+  }
+  .hand .card-tile { width: 68px; }
+  .card-art {
+    position: relative; display: block; width: 100%; aspect-ratio: 63 / 88;
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: linear-gradient(160deg, #293241, #121821);
+    transition: border-color .12s ease, transform .12s ease;
+  }
+  .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card-art-name {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    padding: 4px; text-align: center; font-size: 11px; color: var(--muted);
+  }
+  .card-art.noimg .card-art-name { display: flex; }
+  .card-tile-name {
+    display: block; width: 100%; font-size: 10px; line-height: 1.2; color: var(--muted);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .slot { display: flex; gap: 8px; align-items: flex-start; min-width: 150px; }
+  .slot-art {
+    flex: 0 0 auto; width: 72px; padding: 0; border: 0; background: transparent; cursor: pointer;
+  }
+  .slot-art .card-art { aspect-ratio: 63 / 88; }
+  .slot-body { min-width: 0; flex: 1; }
+  .slot-body .name { font-weight: 600; line-height: 1.25; }
+  /* card modal */
+  .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(2px); }
+  .modal-card {
+    position: relative; display: grid; grid-template-columns: minmax(200px, 300px) minmax(220px, 340px);
+    gap: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.6); max-height: 86vh; overflow: auto;
+  }
+  .modal-card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #0b0f14; }
+  .modal-card img.hidden { display: none; }
+  .modal-close {
+    position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; padding: 0;
+    border-radius: 50%; font-size: 18px; line-height: 1; background: rgba(13,17,23,.8);
+  }
+  .modal-card h3 { margin: 4px 42px 6px 0; }
+  .modal-attacks { margin: 12px 0 0; padding-left: 18px; font-size: 13px; }
+  .modal-attacks li { margin-bottom: 5px; }
+  /* battle log */
+  .log .badge {
+    font-family: var(--mono); font-size: 9px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 3px;
+  }
+  .log .badge.inferred { color: var(--warn); border-color: rgba(210,153,34,.5); }
+  .log .log-detail { color: var(--muted); font-size: 11px; margin-top: 2px; }
+  .log .coin-heads .k { color: #56d364; }
+  .log .coin-tails .k { color: #ff7b72; }
+  .log .coin-unknown .k { color: var(--muted); }
+  .log .log-action .k { color: #e6edf3; }
+  .log .log-event .k { color: #79c0ff; }
+
   @media (max-width: 860px) {
     .deck-grid, .bottom, .zones { grid-template-columns: 1fr; }
     main { padding: 14px; }
@@ -224,6 +292,14 @@
     对局状态仅存于本进程内存，重启即清空
   </footer>
 </main>
+<div id="cardModal" class="modal hidden">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="卡牌详情">
+    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
+    <img id="modalImage" alt="">
+    <div id="modalInfo"></div>
+  </div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -289,8 +365,25 @@
     return card ? card.name : `#${id}`;
   }
 
-  function cardChip(id, extraClass = "") {
-    return `<span class="card-chip ${extraClass}" title="card_def ${escapeHtml(id)}">${escapeHtml(cardName(id))}</span>`;
+  function cardImageBase(id) {
+    const card = state.cards.get(Number(id));
+    return card && card.image ? card.image : null;
+  }
+
+  function cardArtHtml(id, extraClass = "") {
+    const base = cardImageBase(id);
+    const name = cardName(id);
+    return `<span class="card-art ${extraClass} ${base ? "" : "noimg"}">
+      ${base ? `<img loading="lazy" src="${escapeHtml(base)}/low.webp" alt="" onerror="this.style.display='none';this.parentElement.classList.add('noimg')">` : ""}
+      <span class="card-art-name">${escapeHtml(name)}</span>
+    </span>`;
+  }
+
+  function cardTile(id) {
+    return `<button type="button" class="card-tile" data-card="${Number(id)}" title="${escapeHtml(cardName(id))}">
+      ${cardArtHtml(id)}
+      <span class="card-tile-name">${escapeHtml(cardName(id))}</span>
+    </button>`;
   }
 
   function slotHtml(slot, label) {
@@ -307,10 +400,15 @@
     if (slot.conditions) bits.push(`状态码 ${slot.conditions}`);
     return `
       <div class="slot">
-        <span class="hp ${damage ? "hurt" : ""}">${damage}${maxHp ? " / " + maxHp : ""}</span>
-        <div class="name">${escapeHtml(cardName(slot.top_card_def))}</div>
-        <div class="stats">${escapeHtml(label)}${slot.retreat_cost ? " · 撤退 " + slot.retreat_cost : ""}</div>
-        ${bits.length ? `<div class="stats">${escapeHtml(bits.join(" · "))}</div>` : ""}
+        <button type="button" class="slot-art" data-card="${Number(slot.top_card_def)}" title="${escapeHtml(cardName(slot.top_card_def))}">
+          ${cardArtHtml(slot.top_card_def)}
+        </button>
+        <div class="slot-body">
+          <span class="hp ${damage ? "hurt" : ""}">${damage}${maxHp ? " / " + maxHp : ""}</span>
+          <div class="name">${escapeHtml(cardName(slot.top_card_def))}</div>
+          <div class="stats">${escapeHtml(label)}${slot.retreat_cost ? " · 撤退 " + slot.retreat_cost : ""}</div>
+          ${bits.length ? `<div class="stats">${escapeHtml(bits.join(" · "))}</div>` : ""}
+        </div>
       </div>`;
   }
 
@@ -332,8 +430,8 @@
     const faceUp = (view[`${prefix}_face_up_prizes`] || []).filter((x) => x);
     const deckCount = view[`${prefix}_deck_count`];
     const handHtml = own
-      ? `<div class="hand">${(hand || []).map((id) => cardChip(id)).join("") || '<span class="muted">无手牌</span>'}</div>`
-      : `<div class="hand"><span class="card-chip">${handCount} 张手牌（背面）</span></div>`;
+      ? `<div class="hand">${(hand || []).map(cardTile).join("") || '<span class="muted">无手牌</span>'}</div>`
+      : `<div class="hand">${Array.from({ length: Math.min(handCount || 0, 20) }, () => '<span class="card-tile facedown" aria-hidden="true"></span>').join("") || '<span class="muted">无手牌</span>'}</div>`;
     const stadium = view.stadium_def
       ? `<span>竞技场: ${escapeHtml(cardName(view.stadium_def))}</span>` : "";
     return `
@@ -405,17 +503,47 @@
       </div>`).join("");
   }
 
-  function renderLog(view) {
-    const events = view.events || [];
+  function renderLog(snapshot) {
     const list = $("#log");
-    if (!events.length) {
-      list.innerHTML = `<li class="muted">暂无事件</li>`;
+    const entries = Array.isArray(snapshot.log) ? snapshot.log : null;
+    if (entries === null) {
+      const events = snapshot.view.events || [];
+      if (!events.length) {
+        list.innerHTML = `<li class="muted">暂无事件</li>`;
+        return;
+      }
+      list.innerHTML = events.slice(-30).map((event) => {
+        const card = event.card_def ? ` · ${escapeHtml(cardName(event.card_def))}` : "";
+        const kind = EVENT_LABEL[event.kind] || event.kind;
+        return `<li><span class="t">#${event.seq} T${event.turn} P${event.actor}</span> <span class="k">${escapeHtml(kind)}</span>${card}</li>`;
+      }).join("");
+      list.scrollTop = list.scrollHeight;
       return;
     }
-    list.innerHTML = events.slice(-30).map((event) => {
-      const card = event.card_def ? ` · ${escapeHtml(cardName(event.card_def))}` : "";
-      const kind = EVENT_LABEL[event.kind] || event.kind;
-      return `<li><span class="t">#${event.seq} T${event.turn} P${event.actor}</span> <span class="k">${escapeHtml(kind)}</span>${card}</li>`;
+    if (!entries.length) {
+      list.innerHTML = `<li class="muted">暂无记录</li>`;
+      return;
+    }
+    const coinLabel = { heads: "正面", tails: "反面", unknown: "未知" };
+    list.innerHTML = entries.slice(-80).map((entry) => {
+      const seat = entry.seat == null ? "" : ` P${entry.seat}`;
+      const time = `<span class="t">#${entry.seq ?? ""} T${entry.turn ?? ""}${seat}</span>`;
+      if (entry.type === "action") {
+        return `<li class="log-action">${time} <span class="k">${escapeHtml(entry.label)}</span> <span class="badge">${escapeHtml(entry.kind)}</span></li>`;
+      }
+      if (entry.type === "coin") {
+        const cls = entry.result === "heads" ? "coin-heads" : entry.result === "tails" ? "coin-tails" : "coin-unknown";
+        const count = entry.heads != null ? ` ×${entry.heads}` : "";
+        return `<li class="log-coin ${cls}">${time} <span class="k">🪙 硬币：${escapeHtml(coinLabel[entry.result] || entry.result)}${count}</span> <span class="badge inferred">推断</span><div class="log-detail">${escapeHtml(entry.detail || "")}</div></li>`;
+      }
+      if (entry.type === "note") {
+        return `<li class="log-note">${time} <span class="muted">${escapeHtml(entry.text)}</span></li>`;
+      }
+      if (entry.type === "event") {
+        const card = entry.card ? ` · ${escapeHtml(entry.card)}` : "";
+        return `<li class="log-event">${time} <span class="k">${escapeHtml(entry.text)}</span>${card}</li>`;
+      }
+      return "";
     }).join("");
     list.scrollTop = list.scrollHeight;
   }
@@ -453,7 +581,7 @@
     $("#opponentPanel").innerHTML = playerHtml(view, false);
     $("#ownPanel").innerHTML = playerHtml(view, true);
     renderActions(snapshot);
-    renderLog(view);
+    renderLog(snapshot);
   }
 
   function applySnapshot(snapshot) {
@@ -597,7 +725,44 @@
     $("#refreshBtn").addEventListener("click", () => refresh().catch((e) => toast(e.message)));
   }
 
+  function openCard(id) {
+    const card = state.cards.get(Number(id));
+    if (!card) return;
+    const modal = $("#cardModal");
+    const image = $("#modalImage");
+    if (card.image) {
+      image.src = `${card.image}/high.webp`;
+      image.classList.remove("hidden");
+    } else {
+      image.removeAttribute("src");
+      image.classList.add("hidden");
+    }
+    const kind = CARD_KIND_LABEL[card.kind] || "卡牌";
+    const attacks = (card.attacks || []).map((attack) => `
+      <li>${escapeHtml(attack.name)} <span class="muted">${Number(attack.damage || 0)}${attack.extra && attack.extra !== "None" ? " · " + escapeHtml(attack.extra) : ""}</span></li>`).join("");
+    $("#modalInfo").innerHTML = `
+      <h3>${escapeHtml(card.name)}</h3>
+      <p class="muted">${escapeHtml(kind)}${card.hp ? ` · HP ${card.hp}` : ""}${card.stage ? ` · 阶段 ${card.stage}` : ""}</p>
+      ${attacks ? `<div class="zone-title" style="margin-top:12px">招式</div><ul class="modal-attacks">${attacks}</ul>` : ""}`;
+    modal.classList.remove("hidden");
+  }
+
+  function closeCard() {
+    $("#cardModal").classList.add("hidden");
+  }
+
   function bindGame() {
+    document.addEventListener("click", (event) => {
+      const tile = event.target.closest("[data-card]");
+      if (tile) {
+        openCard(Number(tile.dataset.card));
+        return;
+      }
+      if (event.target.closest("[data-close]")) closeCard();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeCard();
+    });
     $("#seatTabs").addEventListener("click", (event) => {
       const button = event.target.closest("[data-seat]");
       if (button) switchSeat(Number(button.dataset.seat));

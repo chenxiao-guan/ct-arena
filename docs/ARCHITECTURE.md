@@ -58,6 +58,10 @@ talks to the engine through the narrow `GameHandle` port and never re-implements
    new snapshot. Socket.IO broadcasts the same snapshot to the match room.
 5. AI seats are advanced explicitly with `POST /ai-step` (skeleton) or by a client loop.
    The agent receives the same fog-isolated view a human would and one of the legal indices.
+6. Each submitted action is recorded in the arena battle log together with its semantic
+   descriptor. Public engine events (turn, KO, prize, shuffle, finish) are appended; private
+   hand selections are redacted for the other seat. ``GET /matches/{id}/log?seat=`` and the
+   snapshot's ``log`` field expose the filtered entries.
 6. Match state is in-memory and single-process. Deletion drops it; replay persistence is
    future work built on the deterministic `(seed, decks, actions[])` tuple.
 
@@ -109,6 +113,20 @@ an id to a factory; one instance is created per match, so stateful policies (PyT
 can keep caches. Built-ins are `random` and `heuristic` (first legal action). Agent errors
 surface as `illegal_action`; the server never lets an agent submit outside the legal set.
 
+## Card art and battle log
+
+Card metadata comes from the engine (`all_card_data()`); image URLs come from a generated
+JSON map (`scripts/gen_card_images.py`, TCGdex public assets) keyed by card name. The arena
+only stores URLs, never images. Custom/fictional cards absent from TCGdex fall back to a text
+tile. The page appends `/low.webp` for tiles and `/high.webp` for the preview modal.
+
+The engine's `EventLog` has no coin-flip event, so the arena infers coin results from public
+before/after state changes for Crushing Hammer, Pokémon Catcher, Energy Sticker and coin-flip
+attack extras (`CoinFlipCondition`, `CoinFlipBonusDamage`, `CoinFlipOrNothing`,
+`MultiCoinDamage`, `FlipUntilTailsDamage`). Inferred entries are explicitly marked; unknown
+cases stay unknown rather than guessing. A future engine-side `CoinFlip` event can replace
+the inference without changing the UI envelope.
+
 ## Twinleaf adapter
 
 `ct_arena.twinleaf.adapter` converts a snapshot to public `State`-like JSON for the fork:
@@ -128,7 +146,11 @@ keeps both in sync.
   action sequence via `scripts/gen_contract_fixtures.py`; with a UI-capable wheel they
   include semantic `actions` and `pending`.
 - **Web**: `/play` is a single static HTML file served by FastAPI; pytest asserts the route
-  returns the page. No Node build is required for the local hotseat demo.
+  returns the page. No Node build is required for the local hotseat demo. jsdom is used
+  manually against a live server to exercise deck setup, card preview, actions and log.
+- **Battle log**: unit tests cover coin inference (Crushing Hammer energy delta, condition,
+  bonus-damage, multi-coin) and private-action redaction; the API test asserts the `/log`
+  endpoint and snapshot `log` field.
 
 ## Deployment
 
@@ -147,8 +169,9 @@ sources.
 
 ## Roadmap
 
-1. Reconcile the arena envelope with the final engine-side `ct-ui/1` schema.
-2. Persist matches + action history; replay/undo via deterministic re-simulation.
-3. Vendor the Twinleaf fork and wire `TablePage` to `ct-ui/1` (replace `/play`).
+1. Add an engine-side `CoinFlip` event so the log no longer needs inference.
+2. Reconcile the arena envelope with the final engine-side `ct-ui/1` schema.
+3. Persist matches + action history; replay/undo via deterministic re-simulation.
+4. Vendor the Twinleaf fork and wire `TablePage` to `ct-ui/1` (replace `/play`).
 4. Agent plug-ins for ONNX/PyTorch with a model-loading endpoint.
 5. Multi-worker session store and deployment hardening.
