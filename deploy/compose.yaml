@@ -1,0 +1,19 @@
+services:
+  arena:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        # Not on PyPI yet: point this at a wheel URL/release asset the builder can reach.
+        CT_ENGINE_SPEC: ${CT_ENGINE_SPEC:-ct-engine==0.1.0}
+    image: ct-arena:dev
+    environment:
+      CT_ARENA_HOST: 0.0.0.0
+      CT_ARENA_PORT: "8000"
+      CT_ARENA_LOG_LEVEL: info
+      CT_ARENA_CORS_ORIGINS: ${CT_ARENA_CORS_ORIGINS:-*}
+      CT_ARENA_ALLOW_OMNISCIENT: ${CT_ARENA_ALLOW_OMNISCIENT:-0}
+      CT_ARENA_MAX_MATCHES: ${CT_ARENA_MAX_MATCHES:-64}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped

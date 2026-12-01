@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ct-arena.dev/contracts/ct-ui/1/ui-action.schema.json",
+  "title": "ct-ui/1 UiAction",
+  "description": "A human/machine readable legal action. Until ct-engine#6 emits semantic UiAction descriptors the kind is 'engine_index' and index is the discrete ct_engine action id.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["index", "kind"],
+  "properties": {
+    "index": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Discrete ct_engine legal action index passed to Game.step()."
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "engine_index",
+        "play_card",
+        "attach_energy",
+        "evolve",
+        "retreat",
+        "attack",
+        "use_ability",
+        "choose_card",
+        "choose_pokemon",
+        "confirm",
+        "pass"
+      ]
+    },
+    "label": { "type": "string", "maxLength": 200 },
+    "source": {
+      "description": "Card or board slot the action originates from.",
+      "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string" }, { "type": "null" }]
+    },
+    "target": {
+      "description": "Card or board slot the action targets.",
+      "oneOf": [{ "type": "integer", "minimum": 0 }, { "type": "string" }, { "type": "null" }]
+    },
+    "disabled": { "type": "boolean", "default": false }
+  }
+}

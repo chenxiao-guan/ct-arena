@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ct-arena.dev/contracts/ct-ui/1/twinleaf-state.schema.json",
+  "title": "ct-ui/1 TwinleafState",
+  "description": "Public-state payload consumed by the slim Twinleaf fork. The opponent's hand is always null; only its count is exposed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol",
+    "gameId",
+    "seq",
+    "turn",
+    "phase",
+    "activePlayer",
+    "actingPlayer",
+    "isOver",
+    "winner",
+    "stadium",
+    "players",
+    "prompt",
+    "logs"
+  ],
+  "properties": {
+    "protocol": { "const": "ct-ui/1" },
+    "gameId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{6,32}$" },
+    "seq": { "type": "integer", "minimum": 0 },
+    "turn": { "type": "integer", "minimum": 0 },
+    "phase": { "type": ["string", "null"] },
+    "activePlayer": { "type": ["integer", "null"] },
+    "actingPlayer": { "type": ["integer", "null"] },
+    "isOver": { "type": "boolean" },
+    "winner": { "type": ["integer", "null"] },
+    "stadium": { "type": ["integer", "null"] },
+    "players": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "$ref": "#/$defs/player" }
+    },
+    "prompt": { "$ref": "#/$defs/prompt" },
+    "logs": { "type": "array", "items": { "type": "object" } }
+  },
+  "$defs": {
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card",
+        "stack",
+        "energy",
+        "tools",
+        "damage",
+        "maxHp",
+        "conditions",
+        "retreatCost"
+      ],
+      "properties": {
+        "card": { "type": "integer", "minimum": 0 },
+        "stack": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "energy": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "tools": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "damage": { "type": "integer", "minimum": 0 },
+        "maxHp": { "type": "integer", "minimum": 0 },
+        "conditions": { "type": "integer", "minimum": 0 },
+        "retreatCost": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hand",
+        "handCount",
+        "deckCount",
+        "discard",
+        "lostZone",
+        "prizesLeft",
+        "prizes",
+        "active",
+        "bench",
+        "benchLimit"
+      ],
+      "properties": {
+        "hand": {
+          "description": "Own hand only; null for the opponent.",
+          "type": ["array", "null"],
+          "items": { "type": "integer", "minimum": 0 }
+        },
+        "handCount": { "type": "integer", "minimum": 0 },
+        "deckCount": { "type": "integer", "minimum": 0 },
+        "discard": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "lostZone": { "type": "array", "items": { "type": "integer", "minimum": 0 } },
+        "prizesLeft": { "type": "integer", "minimum": 0 },
+        "prizes": {
+          "type": "array",
+          "items": { "type": ["integer", "null"] }
+        },
+        "active": { "oneOf": [{ "$ref": "#/$defs/slot" }, { "type": "null" }] },
+        "bench": { "type": "array", "items": { "$ref": "#/$defs/slot" } },
+        "benchLimit": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "prompt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "pendingKind", "isMine", "actions"],
+      "properties": {
+        "type": { "type": ["string", "null"] },
+        "pendingKind": { "type": "integer", "minimum": 0, "maximum": 28 },
+        "isMine": { "type": "boolean" },
+        "actions": { "type": "array", "items": { "$ref": "ui-action.schema.json" } }
+      }
+    }
+  }
+}

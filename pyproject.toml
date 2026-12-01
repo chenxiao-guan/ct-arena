@@ -1,0 +1,75 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ct-arena"
+version = "0.1.0"
+description = "Product layer for ct-engine: HTTP/Socket.IO server, agents, and a slim Twinleaf web UI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "ct-arena contributors" }]
+keywords = ["pokemon", "tcg", "ct-engine", "fastapi", "socketio", "twinleaf"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Games/Entertainment :: Board Games",
+]
+
+# ct-engine ships the deterministic rules engine (Rust + PyO3) as the `ct_engine`
+# Python module. It is pinned exactly: the ct-ui/1 contract and the server adapter
+# depend on its serialization shape. The wheel is not on PyPI yet — see README
+# "Install the engine" for the local-wheel / maturin develop workflow.
+dependencies = [
+  "ct-engine==0.1.0",
+  "fastapi>=0.115,<1.0",
+  "uvicorn[standard]>=0.30,<1.0",
+  "python-socketio>=5.11,<6.0",
+  "pydantic>=2.7,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.27",
+  "jsonschema>=4.22",
+  "pytest>=8",
+  "ruff>=0.6",
+]
+
+[project.scripts]
+ct-arena = "ct_arena.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/chenxiao-guan/ct-arena"
+Repository = "https://github.com/chenxiao-guan/ct-arena"
+Issues = "https://github.com/chenxiao-guan/ct-arena/issues"
+Engine = "https://github.com/chenxiao-guan/ct-engine"
+
+[tool.setuptools]
+package-dir = { "" = "server" }
+
+[tool.setuptools.packages.find]
+where = ["server"]
+include = ["ct_arena*"]
+
+[tool.pytest.ini_options]
+testpaths = ["server/tests"]
+addopts = "-ra"
+markers = [
+  "engine: requires the native ct_engine module (installed from a local wheel)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["web", ".venv", ".cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

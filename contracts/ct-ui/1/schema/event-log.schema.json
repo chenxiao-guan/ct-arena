@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ct-arena.dev/contracts/ct-ui/1/event-log.schema.json",
+  "title": "ct-ui/1 EventLog",
+  "description": "Visibility-filtered engine event stream for one seat. Event entries mirror ct-engine core/src/knowledge.rs GameEvent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol", "server_version", "match_id", "seat", "events"],
+  "properties": {
+    "protocol": { "const": "ct-ui/1" },
+    "server_version": { "type": "string" },
+    "match_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{6,32}$" },
+    "seat": { "type": "integer", "enum": [0, 1] },
+    "events": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/event" }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seq", "turn", "actor", "kind", "card_def", "value", "slot", "visibility"],
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "turn": { "type": "integer", "minimum": 0 },
+        "actor": { "type": "integer", "enum": [0, 1] },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "ActionTaken",
+            "TurnStarted",
+            "AttackUsed",
+            "PokemonKO",
+            "PrizeTaken",
+            "DeckShuffled",
+            "GameFinished"
+          ]
+        },
+        "card_def": { "type": "integer", "minimum": 0 },
+        "value": { "type": "integer", "minimum": 0 },
+        "slot": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "visibility": {
+          "description": "Public, or PlayerOnly(seat) serialized as {\"PlayerOnly\": seat}.",
+          "oneOf": [
+            { "const": "Public" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["PlayerOnly"],
+              "properties": {
+                "PlayerOnly": { "type": "integer", "enum": [0, 1] }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}

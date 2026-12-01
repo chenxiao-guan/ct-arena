@@ -1,0 +1,252 @@
+{
+  "protocol": "ct-ui/1",
+  "server_version": "0.1.0",
+  "match_id": "fixture-midgame",
+  "seat": 1,
+  "events": [
+    {
+      "seq": 0,
+      "turn": 0,
+      "actor": 0,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": {
+        "PlayerOnly": 0
+      }
+    },
+    {
+      "seq": 1,
+      "turn": 0,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 68,
+      "slot": 255,
+      "visibility": {
+        "PlayerOnly": 1
+      }
+    },
+    {
+      "seq": 2,
+      "turn": 0,
+      "actor": 0,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 3,
+      "turn": 0,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 4,
+      "turn": 1,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 5,
+      "turn": 2,
+      "actor": 0,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 2,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 6,
+      "turn": 2,
+      "actor": 0,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 159,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 7,
+      "turn": 2,
+      "actor": 0,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 8,
+      "turn": 3,
+      "actor": 1,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 3,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 9,
+      "turn": 3,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 141,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 10,
+      "turn": 3,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 67,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 11,
+      "turn": 3,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 12,
+      "turn": 4,
+      "actor": 0,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 4,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 13,
+      "turn": 4,
+      "actor": 0,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 159,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 14,
+      "turn": 4,
+      "actor": 0,
+      "kind": "AttackUsed",
+      "card_def": 0,
+      "value": 1,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 15,
+      "turn": 5,
+      "actor": 1,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 5,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 16,
+      "turn": 5,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 0,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 17,
+      "turn": 6,
+      "actor": 0,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 6,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 18,
+      "turn": 6,
+      "actor": 0,
+      "kind": "AttackUsed",
+      "card_def": 0,
+      "value": 1,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 19,
+      "turn": 7,
+      "actor": 1,
+      "kind": "TurnStarted",
+      "card_def": 0,
+      "value": 7,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 20,
+      "turn": 7,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 142,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 21,
+      "turn": 7,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 65,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 22,
+      "turn": 7,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 63,
+      "slot": 255,
+      "visibility": "Public"
+    },
+    {
+      "seq": 23,
+      "turn": 7,
+      "actor": 1,
+      "kind": "ActionTaken",
+      "card_def": 0,
+      "value": 64,
+      "slot": 255,
+      "visibility": "Public"
+    }
+  ]
+}

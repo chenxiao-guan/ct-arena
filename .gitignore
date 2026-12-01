@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Node / web
+node_modules/
+web/dist/
+web/.vite/
+web/.next/
+*.tsbuildinfo
+
+# Tooling caches (uv cache is kept inside the repo during sandboxed local dev)
+.cache/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local deployment artifacts
+deploy/*.local.yaml
+*.log

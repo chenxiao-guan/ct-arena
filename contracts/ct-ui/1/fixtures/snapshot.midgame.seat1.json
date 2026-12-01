@@ -1,0 +1,617 @@
+{
+  "protocol": "ct-ui/1",
+  "server_version": "0.1.0",
+  "match_id": "fixture-midgame",
+  "seat": 1,
+  "seq": 18,
+  "mode": "human_vs_human",
+  "is_over": false,
+  "result": null,
+  "view": {
+    "viewer": 1,
+    "turn": 7,
+    "phase": "PlayerTurn",
+    "active_player": 1,
+    "first_player": 1,
+    "acting_player": 1,
+    "winner": null,
+    "pending_kind": 0,
+    "pending_is_mine": false,
+    "stadium_def": null,
+    "stadium_owner": null,
+    "my_hand": [
+      11,
+      2,
+      9,
+      11,
+      1
+    ],
+    "my_deck_count": 42,
+    "my_discard": [
+      11,
+      14,
+      1
+    ],
+    "my_lost_zone": [],
+    "my_prizes_left": 6,
+    "my_face_up_prizes": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "my_active": {
+      "occupied": true,
+      "top_card_def": 9,
+      "pokemon_stack_defs": [
+        9
+      ],
+      "energy_defs": [
+        2
+      ],
+      "tool_defs": [],
+      "damage": 60,
+      "max_hp": 220,
+      "conditions": 0,
+      "played_turn": 0,
+      "ability_used_this_turn": false,
+      "retreat_cost": 2
+    },
+    "my_bench": [
+      {
+        "occupied": true,
+        "top_card_def": 8,
+        "pokemon_stack_defs": [
+          8
+        ],
+        "energy_defs": [
+          1
+        ],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 60,
+        "conditions": 0,
+        "played_turn": 3,
+        "ability_used_this_turn": false,
+        "retreat_cost": 1
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      }
+    ],
+    "my_bench_limit": 5,
+    "my_energy_attached_this_turn": true,
+    "my_supporter_played_this_turn": false,
+    "my_retreated_this_turn": false,
+    "my_stadium_played_this_turn": false,
+    "my_has_searched_deck": false,
+    "my_known_prize_pool": [],
+    "my_known_deck_top": [],
+    "my_known_deck_bottom": [],
+    "my_known_bottom_unordered": false,
+    "my_search_visible_deck": null,
+    "opp_hand_count": 7,
+    "opp_deck_count": 44,
+    "opp_discard": [],
+    "opp_lost_zone": [],
+    "opp_prizes_left": 6,
+    "opp_face_up_prizes": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "opp_active": {
+      "occupied": true,
+      "top_card_def": 4,
+      "pokemon_stack_defs": [
+        4
+      ],
+      "energy_defs": [
+        0,
+        0
+      ],
+      "tool_defs": [],
+      "damage": 0,
+      "max_hp": 70,
+      "conditions": 0,
+      "played_turn": 0,
+      "ability_used_this_turn": false,
+      "retreat_cost": 1
+    },
+    "opp_bench": [
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      },
+      {
+        "occupied": false,
+        "top_card_def": 0,
+        "pokemon_stack_defs": [],
+        "energy_defs": [],
+        "tool_defs": [],
+        "damage": 0,
+        "max_hp": 0,
+        "conditions": 0,
+        "played_turn": 0,
+        "ability_used_this_turn": false,
+        "retreat_cost": 0
+      }
+    ],
+    "opp_bench_limit": 5,
+    "opp_energy_attached_this_turn": false,
+    "opp_supporter_played_this_turn": false,
+    "opp_retreated_this_turn": false,
+    "opp_stadium_played_this_turn": false,
+    "events": [
+      {
+        "seq": 0,
+        "turn": 0,
+        "actor": 0,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": {
+          "PlayerOnly": 0
+        }
+      },
+      {
+        "seq": 1,
+        "turn": 0,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 68,
+        "slot": 255,
+        "visibility": {
+          "PlayerOnly": 1
+        }
+      },
+      {
+        "seq": 2,
+        "turn": 0,
+        "actor": 0,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 3,
+        "turn": 0,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 4,
+        "turn": 1,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 5,
+        "turn": 2,
+        "actor": 0,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 2,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 6,
+        "turn": 2,
+        "actor": 0,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 159,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 7,
+        "turn": 2,
+        "actor": 0,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 8,
+        "turn": 3,
+        "actor": 1,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 3,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 9,
+        "turn": 3,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 141,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 10,
+        "turn": 3,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 67,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 11,
+        "turn": 3,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 12,
+        "turn": 4,
+        "actor": 0,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 4,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 13,
+        "turn": 4,
+        "actor": 0,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 159,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 14,
+        "turn": 4,
+        "actor": 0,
+        "kind": "AttackUsed",
+        "card_def": 0,
+        "value": 1,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 15,
+        "turn": 5,
+        "actor": 1,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 5,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 16,
+        "turn": 5,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 0,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 17,
+        "turn": 6,
+        "actor": 0,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 6,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 18,
+        "turn": 6,
+        "actor": 0,
+        "kind": "AttackUsed",
+        "card_def": 0,
+        "value": 1,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 19,
+        "turn": 7,
+        "actor": 1,
+        "kind": "TurnStarted",
+        "card_def": 0,
+        "value": 7,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 20,
+        "turn": 7,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 142,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 21,
+        "turn": 7,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 65,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 22,
+        "turn": 7,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 63,
+        "slot": 255,
+        "visibility": "Public"
+      },
+      {
+        "seq": 23,
+        "turn": 7,
+        "actor": 1,
+        "kind": "ActionTaken",
+        "card_def": 0,
+        "value": 64,
+        "slot": 255,
+        "visibility": "Public"
+      }
+    ],
+    "legal_actions": [
+      0,
+      63,
+      65,
+      66
+    ]
+  },
+  "legal_actions": [
+    {
+      "index": 0,
+      "kind": "engine_index",
+      "label": "Action 0"
+    },
+    {
+      "index": 63,
+      "kind": "engine_index",
+      "label": "Action 63"
+    },
+    {
+      "index": 65,
+      "kind": "engine_index",
+      "label": "Action 65"
+    },
+    {
+      "index": 66,
+      "kind": "engine_index",
+      "label": "Action 66"
+    }
+  ],
+  "prompt": {
+    "pending_kind": 0,
+    "pending_is_mine": false,
+    "prompt_type": null
+  },
+  "seats": [
+    {
+      "seat": 0,
+      "kind": "human",
+      "agent": null
+    },
+    {
+      "seat": 1,
+      "kind": "human",
+      "agent": null
+    }
+  ]
+}
