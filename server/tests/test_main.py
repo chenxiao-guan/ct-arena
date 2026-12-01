@@ -34,3 +34,8 @@ def test_hotseat_page_and_root_redirect():
     assert "text/html" in page.headers["content-type"]
     assert "ct-arena" in page.text
     assert "开始对局" in page.text
+    assert '/static/fonts/barlow-condensed-600.woff2' in page.text
+
+    font = client.get("/static/fonts/barlow-condensed-600.woff2")
+    assert font.status_code == 200
+    assert font.content[:4] == b"wOF2"

@@ -8,6 +8,7 @@ from typing import Annotated, Any
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
 from . import PROTOCOL, __version__
@@ -118,6 +119,9 @@ def create_app(
         if not page.exists():
             raise HTTPException(status_code=500, detail="hotseat page is missing from the install")
         return FileResponse(page)
+
+    # Web assets the play page loads directly (currently the display webfont).
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/healthz")
     def healthz() -> dict[str, Any]:
