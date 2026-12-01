@@ -97,7 +97,10 @@ Open **http://127.0.0.1:8000/play**.
 4. Hand cards double as filters: click one to show only its actions, click again (or the
    “取消筛选” chip) to clear. Double-click a hand card for its full art and metadata;
    board cards open on a single click.
-5. “新对局” returns to deck setup. The battle log on the right keeps the turn history and
+5. Evolution actions have their own green “进化” section at the top of the rail, the target
+   Pokémon is outlined in green, and its card sheet offers an evolve button. A Pokémon
+   played this turn cannot evolve yet; its sheet says so.
+6. “新对局” returns to deck setup. The battle log on the right keeps the turn history and
    has its own “回到最新” jump when you scroll back.
 
 The page is a single static HTML file with no build step; the only other asset is the
