@@ -58,7 +58,7 @@ where = ["server"]
 include = ["ct_arena*"]
 
 [tool.setuptools.package-data]
-ct_arena = ["static/*.html", "static/*.json"]
+ct_arena = ["static/*.html", "static/*.json", "static/fonts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["server/tests"]

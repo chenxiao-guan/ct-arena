@@ -3,304 +3,931 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ct-arena · 本地左右手互搏</title>
+<title>ct-arena · 双人同屏对局台</title>
 <style>
+  @font-face {
+    font-family: "Barlow Condensed";
+    src: url("/static/fonts/barlow-condensed-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+      U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
   :root {
-    --bg: #0d1117;
-    --panel: #161b22;
-    --panel-2: #1c2430;
-    --border: #30363d;
-    --text: #e6edf3;
-    --muted: #8b949e;
-    --accent: #2f81f7;
-    --accent-2: #3fb950;
-    --warn: #d29922;
-    --danger: #f85149;
-    --radius: 10px;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ink: #060a10;
+    --table: #08111a;
+    --panel: #0d1620;
+    --panel-2: #111e2b;
+    --edge: #1d2e3d;
+    --edge-soft: #16232f;
+    --text: #e8eef5;
+    --muted: #8fa1b3;
+    --faint: #6f8398;
+    --gold: #f0b84b;
+    --gold-soft: rgba(240, 184, 75, .13);
+    --p0: #f0b84b;
+    --p1: #57dccb;
+    --mine: var(--p0);
+    --danger: #ff6f5e;
+    --win: #63d99a;
+    --radius: 12px;
+    --display: "Barlow Condensed", "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", sans-serif;
+    --body: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+    --shadow: 0 18px 40px rgba(0, 0, 0, .45);
   }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--ink);
     color: var(--text);
-    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans SC", sans-serif;
-    min-height: 100vh;
+    font: 14px/1.5 var(--body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
   }
-  header {
-    display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
-    padding: 16px 22px; border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, #111823, #0d1117);
-  }
-  header h1 { font-size: 18px; margin: 0; letter-spacing: .2px; }
-  header .tag { color: var(--muted); font-size: 12px; }
-  header .spacer { flex: 1; }
-  main { max-width: 1400px; margin: 0 auto; padding: 18px 22px 40px; }
-  h2 { font-size: 15px; margin: 0 0 10px; }
-  h3 { font-size: 13px; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-  button {
-    font: inherit; color: var(--text); background: var(--panel-2);
-    border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; cursor: pointer;
-  }
-  button:hover:not(:disabled) { border-color: var(--accent); }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-  button.primary:hover:not(:disabled) { filter: brightness(1.1); }
-  button.ghost { background: transparent; }
-  input, select, textarea {
-    font: inherit; color: var(--text); background: #0b0f14;
-    border: 1px solid var(--border); border-radius: 8px; padding: 7px 9px;
-  }
-  input:focus, select:focus, textarea:focus { outline: 2px solid rgba(47,129,247,.4); border-color: var(--accent); }
-  textarea { width: 100%; min-height: 190px; resize: vertical; font-family: var(--mono); font-size: 12px; }
-  .muted { color: var(--muted); }
-  .mono { font-family: var(--mono); }
+  button { font: inherit; color: inherit; }
+  button, select, input, textarea { font-family: inherit; }
+  ::selection { background: rgba(240, 184, 75, .3); }
   .hidden { display: none !important; }
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
+  .display { font-family: var(--display); font-weight: 600; letter-spacing: .01em; }
 
-  /* setup */
-  .deck-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .deck-card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-  .deck-card .row { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
-  .deck-card .row select { flex: 1; min-width: 160px; }
-  .deck-card label.file { cursor: pointer; border: 1px dashed var(--border); border-radius: 8px; padding: 6px 10px; color: var(--muted); }
-  .deck-card label.file:hover { border-color: var(--accent); color: var(--text); }
-  .deck-card input[type=file] { display: none; }
-  .deck-meta { font-size: 12px; min-height: 18px; }
-  .setup-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
-  .setup-actions .seed { display: flex; gap: 6px; align-items: center; color: var(--muted); }
-  .setup-actions .seed input { width: 100px; }
-  #setupMsg { font-size: 13px; }
-  #setupMsg.error { color: var(--danger); }
-  #setupMsg.ok { color: var(--accent-2); }
+  /* ---------- shared chrome ---------- */
+  .brand {
+    display: inline-flex; align-items: baseline; gap: 2px;
+    font-family: var(--display); font-weight: 600; font-size: 24px; line-height: 1;
+    letter-spacing: .02em; text-transform: uppercase; color: var(--text);
+    text-decoration: none; white-space: nowrap;
+  }
+  .brand .dot { color: var(--gold); }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    border: 1px solid var(--edge); border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; color: var(--muted); background: rgba(13, 22, 32, .7);
+    white-space: nowrap;
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+  .chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--faint); }
+  .chip.live .dot { background: var(--gold); box-shadow: 0 0 0 4px rgba(240, 184, 75, .14); }
+  .iconbtn {
+    display: inline-grid; place-items: center;
+    width: 34px; height: 34px; padding: 0;
+    border: 1px solid var(--edge); border-radius: 9px;
+    background: rgba(13, 22, 32, .8); color: var(--muted); cursor: pointer;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+  }
+  .iconbtn:hover { color: var(--text); border-color: var(--faint); }
+  .iconbtn:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--gold); outline-offset: 2px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 8px 14px; border: 1px solid var(--edge); border-radius: 9px;
+    background: var(--panel-2); color: var(--text); cursor: pointer; font-size: 13px;
+    transition: border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--faint); background: #16263a; }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn.primary {
+    background: var(--gold); border-color: var(--gold); color: #171005; font-weight: 700;
+  }
+  .btn.primary:hover:not(:disabled) { background: #f7c665; border-color: #f7c665; }
+  .btn.ghost { background: transparent; color: var(--muted); }
+  .btn.ghost:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, .03); }
+  .btn.sm { padding: 5px 10px; font-size: 12px; }
 
-  /* game */
-  .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
-  .seat-tabs { display: flex; gap: 6px; }
-  .seat-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .toolbar .grow { flex: 1; }
-  .meta { color: var(--muted); font-size: 12px; }
-
-  .banner {
-    border: 1px solid var(--accent-2); background: rgba(63,185,80,.12);
-    border-radius: var(--radius); padding: 10px 14px; margin-bottom: 14px; font-weight: 600;
-  }
-  .banner.wait { border-color: var(--warn); background: rgba(210,153,34,.12); }
-
-  .board { display: grid; gap: 14px; }
-  .player {
-    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px;
-  }
-  .player.own { border-color: #2b4a75; }
-  .player-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
-  .player-head .who { font-weight: 700; }
-  .player-head .counts { color: var(--muted); font-size: 12px; margin-left: auto; display: flex; gap: 12px; flex-wrap: wrap; }
-  .zones { display: grid; grid-template-columns: 1.4fr 2fr; gap: 12px; }
-  .zone-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-  .slots { display: flex; gap: 8px; flex-wrap: wrap; }
-  .slot {
-    min-width: 132px; background: var(--panel-2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px;
-  }
-  .slot.empty { min-height: 58px; display: flex; align-items: center; color: var(--muted); font-size: 12px; justify-content: center; border-style: dashed; }
-  .slot .name { font-weight: 600; }
-  .slot .stats { color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .hp { float: right; font-family: var(--mono); font-size: 11px; color: var(--muted); }
-  .hp.hurt { color: var(--warn); }
-  .hand { display: flex; gap: 6px; flex-wrap: wrap; }
-  .card-chip {
-    background: #0b0f14; border: 1px solid var(--border); border-radius: 7px;
-    padding: 5px 8px; font-size: 12px; max-width: 190px; overflow: hidden;
-    text-overflow: ellipsis; white-space: nowrap;
-  }
-  .card-chip.energy { border-color: #6e7681; }
-  .zone-line { color: var(--muted); font-size: 12px; margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; }
-
-  .bottom { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; margin-top: 14px; }
-  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
-  .action-group { margin-bottom: 12px; }
-  .action-group:last-child { margin-bottom: 0; }
-  .action-group .gtitle { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-  .action-buttons { display: flex; flex-wrap: wrap; gap: 7px; }
-  .action {
-    text-align: left; max-width: 100%; display: inline-flex; gap: 8px; align-items: center;
-  }
-  .action .kind {
-    font-family: var(--mono); font-size: 10px; color: var(--muted);
-    border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px;
-  }
-  .action.k-attack { border-color: rgba(248,81,73,.55); }
-  .action.k-attack:hover:not(:disabled) { border-color: var(--danger); }
-  .action.k-end_or_done { border-color: rgba(210,153,34,.55); }
-  .action.k-end_or_done:hover:not(:disabled) { border-color: var(--warn); }
-  .empty-note { color: var(--muted); font-size: 13px; padding: 8px 0; }
-  .log { list-style: none; margin: 0; padding: 0; max-height: 360px; overflow-y: auto; }
-  .log li { padding: 5px 0; border-bottom: 1px dashed #21262d; font-size: 12px; }
-  .log li:last-child { border-bottom: 0; }
-  .log .t { color: var(--muted); font-family: var(--mono); }
-  .log .k { color: #79c0ff; }
-  footer { margin-top: 26px; color: var(--muted); font-size: 11px; }
-  #toast {
-    position: fixed; right: 18px; bottom: 18px; max-width: 380px;
-    background: #21262d; border: 1px solid var(--danger); border-left: 4px solid var(--danger);
-    border-radius: 8px; padding: 10px 14px; font-size: 13px; display: none; z-index: 20;
-    box-shadow: 0 8px 24px rgba(0,0,0,.45);
-  }
-
-  /* card art */
-  .card-tile {
-    display: inline-flex; flex-direction: column; gap: 4px; align-items: stretch;
-    width: 78px; padding: 0; border: 0; background: transparent; color: var(--text);
-    cursor: pointer; text-align: left;
-  }
-  .card-tile:hover .card-art { border-color: var(--accent); transform: translateY(-2px); }
-  .card-tile.facedown {
-    height: 108px; border-radius: 8px; border: 1px solid var(--border);
+  /* ---------- setup ---------- */
+  .setup {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
     background:
-      repeating-linear-gradient(45deg, #1b2330 0 6px, #141b25 6px 12px);
-    box-shadow: inset 0 0 0 3px #0b0f14;
+      radial-gradient(80% 55% at 50% -10%, rgba(240, 184, 75, .09), transparent 60%),
+      radial-gradient(60% 40% at 90% 110%, rgba(87, 220, 203, .05), transparent 60%),
+      var(--ink);
   }
-  .hand .card-tile { width: 68px; }
-  .card-art {
-    position: relative; display: block; width: 100%; aspect-ratio: 63 / 88;
-    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
-    background: linear-gradient(160deg, #293241, #121821);
-    transition: border-color .12s ease, transform .12s ease;
+  .setup-top {
+    display: flex; align-items: center; gap: 14px;
+    padding: 22px clamp(18px, 5vw, 56px) 0;
   }
-  .card-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .card-art-name {
-    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-    padding: 4px; text-align: center; font-size: 11px; color: var(--muted);
+  .setup-top .spacer { flex: 1; }
+  .engine-chip { color: var(--faint); font-size: 11px; }
+  .setup main { width: min(1120px, 92vw); margin: 0 auto; padding: clamp(28px, 7vh, 64px) 0 40px; flex: 1; }
+  .hero { max-width: 660px; margin-bottom: clamp(24px, 5vh, 40px); }
+  .hero .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--gold); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+    margin-bottom: 14px;
   }
-  .card-art.noimg .card-art-name { display: flex; }
-  .card-tile-name {
-    display: block; width: 100%; font-size: 10px; line-height: 1.2; color: var(--muted);
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  .hero .eyebrow::before { content: ""; width: 26px; height: 1px; background: currentColor; opacity: .7; }
+  .hero h1 {
+    margin: 0; font-family: var(--display); font-weight: 600;
+    font-size: clamp(38px, 5.6vw, 62px); line-height: .98; letter-spacing: .005em;
   }
-  .slot { display: flex; gap: 8px; align-items: flex-start; min-width: 150px; }
-  .slot-art {
-    flex: 0 0 auto; width: 72px; padding: 0; border: 0; background: transparent; cursor: pointer;
-  }
-  .slot-art .card-art { aspect-ratio: 63 / 88; }
-  .slot-body { min-width: 0; flex: 1; }
-  .slot-body .name { font-weight: 600; line-height: 1.25; }
-  /* card modal */
-  .modal { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; padding: 22px; }
-  .modal-backdrop { position: absolute; inset: 0; background: rgba(0,0,0,.72); backdrop-filter: blur(2px); }
-  .modal-card {
-    position: relative; display: grid; grid-template-columns: minmax(200px, 300px) minmax(220px, 340px);
-    gap: 18px; background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 18px; box-shadow: 0 24px 70px rgba(0,0,0,.6); max-height: 86vh; overflow: auto;
-  }
-  .modal-card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); background: #0b0f14; }
-  .modal-card img.hidden { display: none; }
-  .modal-close {
-    position: absolute; right: 8px; top: 8px; width: 30px; height: 30px; padding: 0;
-    border-radius: 50%; font-size: 18px; line-height: 1; background: rgba(13,17,23,.8);
-  }
-  .modal-card h3 { margin: 4px 42px 6px 0; }
-  .modal-attacks { margin: 12px 0 0; padding-left: 18px; font-size: 13px; }
-  .modal-attacks li { margin-bottom: 5px; }
-  /* battle log */
-  .log .badge {
-    font-family: var(--mono); font-size: 9px; color: var(--muted);
-    border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; margin-left: 3px;
-  }
-  .log .badge.inferred { color: var(--warn); border-color: rgba(210,153,34,.5); }
-  .log .log-detail { color: var(--muted); font-size: 11px; margin-top: 2px; }
-  .log .coin-heads .k { color: #56d364; }
-  .log .coin-tails .k { color: #ff7b72; }
-  .log .coin-unknown .k { color: var(--muted); }
-  .log .log-action .k { color: #e6edf3; }
-  .log .log-event .k { color: #79c0ff; }
+  .hero h1 .soft { color: var(--muted); }
+  .hero p { margin: 16px 0 0; color: var(--muted); max-width: 54ch; font-size: 14px; }
+  .hero p b { color: var(--text); font-weight: 600; }
 
-  @media (max-width: 860px) {
-    .deck-grid, .bottom, .zones { grid-template-columns: 1fr; }
-    main { padding: 14px; }
+  .deckgrid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; }
+  .deckbox {
+    position: relative; display: flex; flex-direction: column; gap: 12px;
+    background: linear-gradient(180deg, rgba(17, 30, 43, .92), rgba(10, 17, 25, .92));
+    border: 1px solid var(--edge); border-radius: 16px; padding: 20px;
+    overflow: hidden;
+  }
+  .deckbox::before {
+    content: ""; position: absolute; inset: 0 0 auto; height: 2px;
+    background: linear-gradient(90deg, var(--seat, var(--gold)), transparent 70%);
+    opacity: .8;
+  }
+  .deckbox[data-seat="1"] { --seat: var(--p1); }
+  .deckbox[data-seat="0"] { --seat: var(--p0); }
+  .deckbox-head { display: flex; align-items: center; gap: 10px; }
+  .seatdot { width: 9px; height: 9px; border-radius: 50%; background: var(--seat); box-shadow: 0 0 12px var(--seat); }
+  .deckbox-head .who { font-size: 13px; font-weight: 700; letter-spacing: .02em; }
+  .deckbox-head .order { color: var(--faint); font-size: 11px; }
+  .deckbox-head .spacer { flex: 1; }
+  .deckbox .field { display: flex; flex-direction: column; gap: 6px; }
+  .field-label { color: var(--faint); font-size: 11px; letter-spacing: .06em; }
+  select.deckpick {
+    width: 100%; padding: 10px 12px;
+    background: #0a131c; color: var(--text);
+    border: 1px solid var(--edge); border-radius: 9px; font-size: 14px;
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+  select.deckpick:hover { border-color: var(--faint); }
+  .deckbox-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filebtn {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 11px; border: 1px dashed var(--edge); border-radius: 8px;
+    color: var(--muted); font-size: 12px; cursor: pointer;
+    transition: border-color .15s, color .15s;
+  }
+  .filebtn:hover { border-color: var(--seat); color: var(--text); }
+  .filebtn input { display: none; }
+  textarea.decktext {
+    width: 100%; min-height: 150px; resize: vertical;
+    background: #070f17; color: var(--text);
+    border: 1px solid var(--edge); border-radius: 9px; padding: 10px 12px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+  }
+  .deckstatus { display: flex; align-items: center; gap: 6px; color: var(--faint); font-size: 12px; min-height: 18px; margin-top: auto; }
+  .deckstatus.ok { color: var(--win); }
+  .deckstatus.bad { color: var(--danger); }
+  .deckstatus .bar { height: 3px; flex: 0 0 48px; border-radius: 2px; background: rgba(255, 255, 255, .05); overflow: hidden; }
+  .deckstatus .bar i { display: block; height: 100%; width: 0; background: var(--seat); transition: width .3s ease; }
+  .vs {
+    display: grid; place-items: center; align-self: center;
+    width: 54px; height: 54px; border-radius: 50%;
+    border: 1px solid var(--edge); background: var(--ink);
+    font-family: var(--display); font-size: 18px; color: var(--faint); letter-spacing: .05em;
+    box-shadow: 0 0 0 8px var(--ink);
+    z-index: 1;
+  }
+  .startbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--edge-soft);
+  }
+  .startbar .btn.primary { padding: 12px 26px; font-size: 15px; border-radius: 11px; }
+  .seed { display: inline-flex; align-items: center; gap: 8px; color: var(--faint); font-size: 12px; }
+  .seed input {
+    width: 92px; padding: 8px 10px; border-radius: 8px;
+    background: #0a131c; color: var(--text); border: 1px solid var(--edge);
+    font-family: var(--mono); font-size: 12px;
+  }
+  .seed button { padding: 6px 8px; border: 1px solid var(--edge); border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; }
+  .seed button:hover { color: var(--text); border-color: var(--faint); }
+  #setupMsg { font-size: 12.5px; color: var(--muted); min-height: 20px; }
+  #setupMsg.error { color: var(--danger); }
+  #setupMsg.ok { color: var(--win); }
+  .setup-foot { display: flex; gap: 16px; flex-wrap: wrap; color: var(--faint); font-size: 11px; padding: 18px 0 0; }
+
+  /* ---------- game shell ---------- */
+  .game { height: 100vh; display: flex; flex-direction: column; overflow: hidden; background: var(--ink); }
+  .topbar {
+    display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
+    height: 58px; padding: 0 16px; flex: 0 0 auto;
+    border-bottom: 1px solid var(--edge-soft);
+    background: linear-gradient(180deg, #0a131d, #070d14);
+  }
+  .topbar .sep { width: 1px; height: 22px; background: var(--edge-soft); }
+  .seatswitch { display: flex; padding: 3px; gap: 3px; background: #060c13; border: 1px solid var(--edge-soft); border-radius: 10px; }
+  .seatswitch button {
+    display: flex; align-items: baseline; gap: 6px;
+    padding: 5px 11px; border: 0; border-radius: 7px; background: transparent;
+    color: var(--muted); cursor: pointer; font-size: 12px;
+  }
+  .seatswitch button b { font-family: var(--display); font-size: 15px; font-weight: 600; letter-spacing: .03em; }
+  .seatswitch button small { font-size: 10px; color: var(--faint); }
+  .seatswitch button[data-seat="1"] { --seat: var(--p1); }
+  .seatswitch button[data-seat="0"] { --seat: var(--p0); }
+  .seatswitch button.active { background: var(--panel-2); color: var(--text); box-shadow: 0 0 0 1px var(--seat, var(--edge)); }
+  .seatswitch button .act-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--seat); align-self: center; opacity: 0; }
+  .seatswitch button.acting .act-dot { opacity: 1; box-shadow: 0 0 6px var(--seat); }
+  .topbar .matchline { display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 12px; min-width: 0; overflow: hidden; }
+  .topbar .matchline b { color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .spacer { flex: 1; }
+  .topbar .turninfo { display: flex; align-items: baseline; gap: 8px; }
+  .topbar .turninfo .tnum { font-family: var(--display); font-size: 22px; color: var(--text); line-height: 1; }
+  .topbar .turninfo .tlabel { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+  .topbar .phase { color: var(--muted); font-size: 12px; }
+
+  .stage { display: grid; grid-template-columns: minmax(0, 1fr) 372px; flex: 1; min-height: 0; }
+  .tablecol {
+    --aw: clamp(108px, 16.2vh, 152px);
+    --bw: calc(var(--aw) * .605);
+    --hw: clamp(72px, 10.2vh, 96px);
+    position: relative; display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    background:
+      radial-gradient(85% 55% at 50% 0%, rgba(48, 108, 126, .18), transparent 62%),
+      radial-gradient(70% 45% at 50% 100%, rgba(240, 184, 75, .035), transparent 60%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 3px),
+      var(--table);
+    box-shadow: inset -1px 0 0 var(--edge-soft);
+  }
+  .tablecol::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, .45));
+  }
+  .tablecol::before {
+    content: ""; position: absolute; left: 50%; top: calc(50% - 6px);
+    width: min(54vh, 560px); aspect-ratio: 1; transform: translate(-50%, -50%);
+    border-radius: 50%; pointer-events: none; z-index: 0;
+    border: 1px solid rgba(240, 184, 75, .06);
+    background: radial-gradient(circle, rgba(240, 184, 75, .035), transparent 68%);
+  }
+  .zone { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 10px 16px 6px; min-height: 0; }
+  .zone.opp { flex: 0 0 auto; }
+  .zone.me { flex: 0 0 auto; padding-bottom: 0; }
+  .zonehead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 22px; }
+  .seatbadge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12px; color: var(--muted);
+  }
+  .seatbadge b { font-family: var(--display); font-size: 15px; letter-spacing: .04em; color: var(--text); }
+  .seatbadge .who { color: var(--muted); }
+  .seatbadge .glow { width: 7px; height: 7px; border-radius: 50%; background: var(--seat); opacity: .35; }
+  .zone[data-acting="1"] .seatbadge .glow { opacity: 1; box-shadow: 0 0 0 4px rgba(255, 255, 255, .04), 0 0 10px var(--seat); }
+  .zone[data-seat="0"] { --seat: var(--p0); }
+  .zone[data-seat="1"] { --seat: var(--p1); }
+  .zonehead .spacer { flex: 1; }
+  .zonehead .meta { display: flex; gap: 12px; color: var(--faint); font-size: 11px; flex-wrap: wrap; }
+  .zonehead .meta b { color: var(--muted); font-weight: 600; }
+  .zonehead .handpeek { display: flex; gap: 3px; align-items: center; }
+  .backmini {
+    width: 16px; height: 22px; border-radius: 3px; border: 1px solid #23384a;
+    background: repeating-linear-gradient(45deg, #101c28 0 3px, #0b141d 3px 6px);
+  }
+  .backmini.more {
+    width: auto; height: 22px; padding: 0 5px; display: grid; place-items: center;
+    font-size: 10px; color: var(--muted); background: var(--panel); border-style: solid;
+  }
+  .zonebody { display: flex; align-items: flex-end; gap: 12px; min-height: 0; }
+  .activecol { flex: 0 0 auto; }
+  .benchcol { flex: 1 1 auto; min-width: 0; }
+  .slotlabel { color: var(--faint); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+  .benchrow { display: grid; gap: 8px; flex-wrap: nowrap; overflow: hidden; }
+  .benchrow .poke { width: 100%; max-width: calc(var(--aw) * .72); justify-self: center; }
+  .statcol {
+    flex: 0 0 158px; display: flex; flex-direction: column; gap: 8px;
+    border-left: 1px solid rgba(255, 255, 255, .045); padding-left: 12px;
+  }
+  .prizes { display: flex; flex-direction: column; gap: 5px; }
+  .prizechips { display: flex; gap: 3px; flex-wrap: wrap; padding: 0; border: 0; background: transparent; text-align: left; }
+  .prizechips[data-zone] { cursor: pointer; }
+  .prizechips[data-zone]:hover .prizechip { border-color: var(--gold); }
+  .prizechip {
+    width: 17px; height: 23px; border-radius: 3px; border: 1px solid #24384a;
+    background: repeating-linear-gradient(45deg, #101c28 0 3px, #0b141d 3px 6px);
+    padding: 0; cursor: default; overflow: hidden; position: relative;
+  }
+  .prizechip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .prizechip.taken { opacity: .18; border-style: dashed; background: transparent; }
+  .prizechip.open { border-color: var(--gold); }
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px; }
+  .stat { display: flex; align-items: baseline; gap: 5px; color: var(--faint); font-size: 11px; }
+  .stat b { font-family: var(--display); font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: .02em; }
+  .stat.alert b { color: var(--danger); }
+  button.stat { border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 11px; color: var(--faint); }
+  button.stat:hover:not(:disabled) { color: var(--text); }
+  button.stat:hover:not(:disabled) b { color: var(--gold); }
+  button.stat:disabled { cursor: default; opacity: .7; }
+  .flags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .flag {
+    font-size: 10px; color: var(--faint); border: 1px solid var(--edge-soft);
+    border-radius: 4px; padding: 1px 5px;
+  }
+  .flag.on { color: var(--win); border-color: rgba(99, 217, 154, .35); background: rgba(99, 217, 154, .06); }
+  .flag.off { opacity: .5; }
+
+  /* ---------- cards ---------- */
+  .poke {
+    position: relative; display: flex; flex-direction: column; gap: 4px;
+    --type: #c7d0dc; border: 0; background: transparent; padding: 0;
+    text-align: left; color: var(--text); cursor: pointer; flex: 0 0 auto;
+  }
+  .poke .artwrap {
+    position: relative; width: 100%; aspect-ratio: 63 / 88;
+    border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--edge);
+    background: linear-gradient(160deg, #1a2634, #0a1119);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, .35);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .poke .artwrap::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -26px 30px -26px var(--type);
+    pointer-events: none;
+  }
+  .poke .artwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .poke .artname {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    text-align: center; padding: 8px; font-size: 11px; color: #dbe6f0; line-height: 1.3;
+    font-weight: 600;
+  }
+  .artwrap:not(:has(img))::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(90% 60% at 50% 0%, var(--type), transparent 70%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, .028) 0 2px, transparent 2px 7px);
+    opacity: .16;
+  }
+  .poke.noimg .artname { display: flex; }
+  .poke.noimg .artwrap { background: linear-gradient(160deg, #182329, #0a1119); }
+  .artwrap:not(:has(img)) .artname, .artwrap.noimg .artname, .poke.noimg .artname { display: flex; }
+  .artwrap.noimg img { display: none; }
+  .poke:hover .artwrap { border-color: var(--type); transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, .45); }
+  .poke.emptyslot .artwrap {
+    border-style: dashed; border-color: rgba(255, 255, 255, .12); background: rgba(255, 255, 255, .012);
+    box-shadow: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  }
+  .poke.emptyslot .artwrap::before, .poke.emptyslot .artwrap::after { display: none; }
+  .poke.emptyslot:hover .artwrap { transform: none; box-shadow: none; }
+  .poke.emptyslot .slotnum { color: var(--faint); font-family: var(--display); font-size: 18px; letter-spacing: .04em; }
+  .poke.emptyslot .slotname { color: var(--faint); font-size: 9px; letter-spacing: .08em; opacity: .7; }
+  .poke.emptyslot .plate .slotname { display: none; }
+  .poke.hint .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 22px rgba(240, 184, 75, .25); transform: translateY(-2px); }
+  .poke.ownside { cursor: pointer; }
+
+  .activecol .poke { width: calc(var(--aw) * .9); }
+  .zone.me .activecol .poke { width: var(--aw); }
+  .benchcol .poke { width: calc(var(--bw) * .93); }
+  .zone.me .benchcol .poke { width: var(--bw); }
+  .zone.me .benchrow .poke { max-width: calc(var(--aw) * .72); }
+  .poke .plate { display: flex; align-items: baseline; gap: 4px; padding: 0 1px; min-width: 0; }
+  .poke .pname {
+    font-size: 11px; font-weight: 600; line-height: 1.25;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+  }
+  .poke .php { font-family: var(--display); font-size: 12px; color: var(--muted); letter-spacing: .03em; }
+  .zone.me .activecol .pname { font-size: 12.5px; }
+  .benchcol .pname {
+    white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    line-height: 1.15;
+  }
+  .benchcol .plate { align-items: flex-start; }
+  .poke .hpbar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+  .poke .hpbar i { display: block; height: 100%; background: var(--win); transition: width .25s ease; }
+  .poke .hpbar.mid i { background: var(--gold); }
+  .poke .hpbar.low i { background: var(--danger); }
+  .poke .dmg {
+    position: absolute; right: 4px; bottom: 4px; z-index: 3;
+    min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px;
+    display: grid; place-items: center;
+    background: var(--danger); color: #1b0805;
+    font-family: var(--display); font-size: 13px; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .45);
+  }
+  .poke .cond {
+    position: absolute; left: 50%; top: 4px; z-index: 3; transform: translateX(-50%);
+    background: rgba(8, 12, 18, .85); border: 1px solid rgba(255, 111, 94, .5); color: #ffb3aa;
+    font-size: 9px; line-height: 1; padding: 3px 5px; border-radius: 4px;
+  }
+  .poke .stack {
+    position: absolute; left: 4px; bottom: 4px; z-index: 3;
+    background: rgba(8, 12, 18, .85); border: 1px solid var(--edge); color: var(--muted);
+    font-size: 9px; line-height: 1; padding: 3px 5px; border-radius: 4px;
+  }
+  .energyrow {
+    display: flex; align-items: center; gap: 2px; flex-wrap: wrap;
+    position: absolute; left: 4px; top: 4px; z-index: 3;
+    max-width: calc(100% - 32px);
+  }
+  .pip {
+    width: 11px; height: 11px; border-radius: 50%; display: inline-block;
+    background: var(--pip, #c7d0dc); border: 1px solid rgba(0, 0, 0, .35);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22);
+  }
+  .pip.more {
+    width: auto; height: 11px; padding: 0 3px; border-radius: 999px;
+    display: inline-grid; place-items: center; font-size: 8px; color: #0b1117; font-weight: 700;
+    background: var(--muted); border: 0;
+  }
+  .tools { position: absolute; right: 4px; top: 4px; z-index: 3; display: flex; gap: 2px; }
+  .toolpip {
+    width: 13px; height: 13px; border-radius: 3px; display: grid; place-items: center;
+    background: rgba(8, 12, 18, .82); border: 1px solid var(--edge); color: var(--gold); font-size: 8px;
+  }
+
+  /* hand */
+  .handtray {
+    position: relative; z-index: 2; display: flex; align-items: center; gap: 12px;
+    padding: 2px 16px 8px; flex: 0 0 auto; min-height: 0;
+  }
+  .handlabel { display: flex; flex-direction: column; gap: 1px; min-width: 56px; }
+  .handlabel .n { font-family: var(--display); font-size: 26px; line-height: .9; color: var(--text); }
+  .handlabel .t { color: var(--faint); font-size: 10px; letter-spacing: .1em; }
+  .handlabel .hint { color: var(--faint); font-size: 9px; margin-top: 4px; line-height: 1.35; max-width: 90px; }
+  .fan { display: flex; align-items: flex-end; justify-content: center; flex: 1 1 auto; min-width: 0; padding: 14px 0 2px; }
+  .handcard {
+    position: relative; width: var(--hw); flex: 0 0 auto; margin-left: -12px;
+    transition: transform .16s ease, filter .16s ease;
+    transform-origin: bottom center;
+  }
+  .handcard::after {
+    content: attr(data-name); position: absolute; left: 50%; top: -26px;
+    transform: translateX(-50%); display: none; white-space: nowrap;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px;
+    background: #0c1621; border: 1px solid var(--edge); color: var(--text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, .4); pointer-events: none; z-index: 6;
+  }
+  .handcard:hover::after, .handcard.selected::after { display: block; }
+  .handcard:first-child { margin-left: 0; }
+  .handcard .poke { width: 100%; }
+  .handcard .plate { display: none; }
+  .handcard:hover { transform: translateY(-14px); z-index: 4; }
+  .handcard.selected { transform: translateY(-14px); z-index: 5; }
+  .handcard.selected .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .4), 0 10px 26px rgba(0, 0, 0, .5); }
+  .handcard.hint .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 20px rgba(240, 184, 75, .2); }
+  .handcard.playable::before {
+    content: ""; position: absolute; inset: auto 8px -6px; height: 3px; border-radius: 2px;
+    background: var(--gold); opacity: .55;
+  }
+  .handcard .pname { text-align: center; }
+  .handempty { color: var(--faint); font-size: 12px; padding: 24px 0; }
+
+  /* ---------- center line ---------- */
+  .midline {
+    position: relative; z-index: 1; flex: 0 0 auto;
+    display: flex; align-items: center; gap: 14px; padding: 0 16px;
+    height: 54px;
+    margin-top: auto; margin-bottom: auto;
+  }
+  .midline::before, .midline::after {
+    content: ""; height: 1px; flex: 1;
+    background: linear-gradient(90deg, transparent, rgba(240, 184, 75, .28));
+  }
+  .midline::after { background: linear-gradient(90deg, rgba(240, 184, 75, .28), transparent); }
+  .turnemblem {
+    display: flex; align-items: center; gap: 10px;
+    border: 1px solid rgba(240, 184, 75, .28); border-radius: 999px;
+    padding: 4px 14px 4px 6px; background: rgba(8, 14, 20, .8);
+  }
+  .turnemblem .ring {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    border: 1px solid rgba(240, 184, 75, .35); color: var(--gold);
+    font-family: var(--display); font-size: 16px; letter-spacing: .02em;
+  }
+  .turnemblem .who { display: flex; flex-direction: column; line-height: 1.1; }
+  .turnemblem .who b { font-size: 11px; letter-spacing: .02em; color: var(--text); font-weight: 600; }
+  .turnemblem .who span { font-size: 10px; color: var(--faint); }
+  .turnemblem.acting-p0 { border-color: rgba(240, 184, 75, .45); }
+  .turnemblem.acting-p1 { border-color: rgba(87, 220, 203, .4); }
+  .turnemblem.acting-p1 .ring { color: var(--p1); border-color: rgba(87, 220, 203, .35); }
+  .stadiumline {
+    display: inline-flex; align-items: center; gap: 7px; min-width: 0;
+    color: var(--faint); font-size: 11px;
+  }
+  .stadiumline b { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
+  .stadiumline button {
+    border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px; border-radius: 5px;
+  }
+  .stadiumline button:hover b { color: var(--text); }
+  .stadiumicon { width: 14px; height: 14px; border-radius: 3px; background: linear-gradient(135deg, #2b3f52, #16232f); border: 1px solid var(--edge); display: inline-block; }
+
+  /* ---------- rail ---------- */
+  .rail {
+    display: flex; flex-direction: column; min-height: 0; overflow: hidden;
+    background: linear-gradient(180deg, #0a121b, #070d14);
+    border-left: 1px solid var(--edge-soft);
+  }
+  .promptcard { flex: 0 0 auto; padding: 16px 16px 14px; border-bottom: 1px solid var(--edge-soft); }
+  .prompt-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 7px; }
+  .prompt-eyebrow .pipdot { width: 6px; height: 6px; border-radius: 50%; background: var(--mine); }
+  .promptcard h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 650; letter-spacing: .01em; }
+  .promptcard .sub { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+  .promptcard.wait h2 { color: var(--muted); }
+  .promptcard.over h2 { color: var(--gold); }
+  .promptcard .switchbtn { margin-top: 10px; }
+
+  .actions {
+    flex: 0 1 auto; min-height: 150px; max-height: 54vh; overflow-y: auto;
+    padding: 12px 12px 4px;
+  }
+  .actions::-webkit-scrollbar, .loglist::-webkit-scrollbar { width: 8px; }
+  .actions::-webkit-scrollbar-thumb, .loglist::-webkit-scrollbar-thumb { background: #1d2e3d; border-radius: 8px; }
+  .agroup + .agroup { margin-top: 14px; }
+  .agroup h4 {
+    display: flex; align-items: center; gap: 7px;
+    margin: 0 0 7px; color: var(--faint); font-size: 10px; font-weight: 600;
+    letter-spacing: .12em; text-transform: uppercase;
+  }
+  .agroup h4 .n { color: var(--muted); font-family: var(--mono); letter-spacing: 0; }
+  .act {
+    width: 100%; display: flex; align-items: center; gap: 9px;
+    padding: 7px 8px; margin-bottom: 5px;
+    border: 1px solid var(--edge-soft); border-radius: 9px;
+    background: rgba(17, 30, 43, .42); color: var(--text);
+    text-align: left; cursor: pointer;
+    transition: border-color .13s ease, background .13s ease, transform .06s ease;
+  }
+  .act:hover:not(:disabled) { border-color: var(--faint); background: rgba(22, 38, 54, .7); }
+  .act:active:not(:disabled) { transform: scale(.995); }
+  .act:disabled { opacity: .45; cursor: not-allowed; }
+  .act .thumb {
+    flex: 0 0 auto; width: 26px; height: 36px; border-radius: 4px; overflow: hidden;
+    border: 1px solid var(--edge); background: #0a131c; position: relative;
+  }
+  .act .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .act .thumb.noimg { display: grid; place-items: center; font-size: 8px; color: var(--faint); text-align: center; padding: 2px; }
+  .act .body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 1px; }
+  .act .title { font-size: 12.5px; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act .note { font-size: 10.5px; color: var(--faint); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act .tail { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; }
+  .act .go { color: var(--faint); font-size: 15px; line-height: 1; }
+  .act:hover .go { color: var(--gold); }
+  .act.attack { border-left: 2px solid rgba(255, 111, 94, .65); }
+  .act.attack:hover { border-color: var(--danger); border-left-color: var(--danger); }
+  .act .dmgval { font-family: var(--display); font-size: 19px; color: #ffb3aa; letter-spacing: .02em; }
+  .act .cost { display: flex; gap: 2px; }
+  .act .cost .pip { width: 9px; height: 9px; }
+  .targets { display: flex; gap: 5px; flex-wrap: wrap; margin: -1px 0 8px 35px; }
+  .tchip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px; border-radius: 7px; font-size: 11px;
+    border: 1px solid var(--edge); background: rgba(13, 22, 32, .7); color: var(--muted);
+    cursor: pointer;
+  }
+  .tchip:hover { border-color: var(--gold); color: var(--text); }
+  .tchip small { color: var(--faint); font-size: 9.5px; }
+  .actionfoot { flex: 0 0 auto; padding: 6px 12px 10px; }
+  .actionfoot:empty { display: none; }
+  .endbtn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 14px; border-radius: 10px;
+    border: 1px solid rgba(240, 184, 75, .4); background: rgba(240, 184, 75, .1);
+    color: var(--gold); font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .endbtn:hover:not(:disabled) { background: rgba(240, 184, 75, .18); border-color: var(--gold); }
+  .endbtn:disabled { opacity: .5; cursor: not-allowed; }
+  .endbtn small { font-weight: 500; color: rgba(240, 184, 75, .7); font-size: 10px; }
+  .emptyactions { padding: 14px 8px; color: var(--faint); font-size: 12.5px; line-height: 1.6; }
+  .emptyactions b { color: var(--muted); }
+  .filterbar { display: flex; gap: 6px; flex-wrap: wrap; margin: 2px 0 10px; }
+  .filterbar .btn { min-width: 0; }
+
+  /* log */
+  .logpanel { position: relative; flex: 1 1 0; min-height: 130px; display: flex; flex-direction: column; border-top: 1px solid var(--edge-soft); }
+  .loghead { display: flex; align-items: center; gap: 8px; padding: 11px 16px 7px; flex: 0 0 auto; }
+  .loghead h3 { margin: 0; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
+  .loghead .spacer { flex: 1; }
+  .loghead .count { color: var(--faint); font-size: 10px; font-family: var(--mono); }
+  .loglist { list-style: none; margin: 0; padding: 0 8px 14px 16px; overflow-y: auto; flex: 1; min-height: 0; }
+  .lg { position: relative; display: flex; gap: 8px; padding: 5px 8px 5px 0; font-size: 11.5px; line-height: 1.45; border-bottom: 1px solid rgba(255, 255, 255, .035); }
+  .lg:last-child { border-bottom: 0; }
+  .lg .who {
+    flex: 0 0 auto; font-family: var(--display); font-size: 12px; letter-spacing: .04em;
+    color: var(--p0); min-width: 20px;
+  }
+  .lg.p1 .who { color: var(--p1); }
+  .lg .txt { flex: 1; min-width: 0; color: var(--text); }
+  .lg .txt .cn { color: var(--muted); }
+  .lg .k {
+    flex: 0 0 auto; font-size: 9px; color: var(--faint);
+    border: 1px solid var(--edge-soft); border-radius: 4px; padding: 0 4px; align-self: flex-start; margin-top: 1px;
+  }
+  .lg.event .txt { color: var(--muted); }
+  .lg.coin .txt { color: var(--gold); }
+  .lg.coin.tails .txt { color: #ff9a8c; }
+  .lg.coin.unknown .txt { color: var(--muted); }
+  .lg.note .txt { color: var(--faint); font-size: 10.5px; }
+  .lg .inf { font-size: 8.5px; color: rgba(240, 184, 75, .8); border: 1px solid rgba(240, 184, 75, .3); border-radius: 3px; padding: 0 3px; margin-left: 4px; }
+  .lg .detail { display: block; color: var(--faint); font-size: 10px; margin-top: 1px; }
+  .lg-turn { display: flex; align-items: center; gap: 8px; padding: 9px 0 6px; }
+  .lg-turn span { font-family: var(--display); font-size: 11px; color: var(--faint); letter-spacing: .08em; }
+  .lg-turn i { flex: 1; height: 1px; background: rgba(255, 255, 255, .05); }
+  .logempty { color: var(--faint); font-size: 11.5px; padding: 10px 8px 20px 0; }
+  .newlog {
+    position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 3;
+    border: 1px solid rgba(240, 184, 75, .4); background: rgba(20, 16, 6, .94); color: var(--gold);
+    border-radius: 999px; padding: 4px 12px; font-size: 10.5px; cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .45); white-space: nowrap;
+  }
+  .newlog:hover { background: rgba(240, 184, 75, .16); }
+
+  /* ---------- modal ---------- */
+  .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 22px; }
+  .backdrop { position: absolute; inset: 0; background: rgba(2, 5, 9, .78); backdrop-filter: blur(3px); }
+  .sheet {
+    position: relative; display: grid; grid-template-columns: 286px minmax(240px, 320px);
+    gap: 20px; padding: 20px; max-height: 88vh; max-width: 100%; overflow: auto;
+    background: linear-gradient(180deg, #121e2a, #0b131c);
+    border: 1px solid var(--edge); border-radius: 16px; box-shadow: var(--shadow);
+  }
+  .sheet .close {
+    position: absolute; right: 10px; top: 10px; width: 30px; height: 30px;
+    display: grid; place-items: center; padding: 0; border-radius: 50%;
+    border: 1px solid var(--edge); background: rgba(7, 13, 20, .8); color: var(--muted);
+    font-size: 17px; cursor: pointer;
+  }
+  .sheet .close:hover { color: var(--text); border-color: var(--faint); }
+  .sheet .bigart {
+    display: block; width: 100%; border-radius: 11px; border: 1px solid var(--edge);
+    background: #070f17; aspect-ratio: 63 / 88; object-fit: cover;
+  }
+  .sheet .bigart.noimg { display: grid; place-items: center; color: var(--muted); font-size: 13px; padding: 20px; text-align: center; }
+  .bigart .artfail { display: none; color: var(--faint); font-size: 12px; }
+  .bigart.noimg .artfail { display: block; }
+  .sheet h3 { margin: 0 34px 4px 0; font-size: 21px; line-height: 1.2; font-weight: 650; }
+  #zoneSheet { grid-template-columns: minmax(300px, 620px); }
+  #zoneInfo { grid-column: auto; }
+  .sheet .subline { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+  .tag { font-size: 10px; border-radius: 4px; padding: 1px 6px; border: 1px solid var(--edge); color: var(--muted); white-space: nowrap; }
+  .tag.type { border-color: var(--tc, var(--edge)); color: var(--tc, var(--muted)); }
+  .infogrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 12px; margin: 0 0 14px; }
+  .infogrid .k { color: var(--faint); font-size: 10px; letter-spacing: .06em; }
+  .infogrid .v { color: var(--text); font-size: 12.5px; }
+  .atklist { display: flex; flex-direction: column; gap: 7px; }
+  .atk {
+    border: 1px solid var(--edge-soft); border-radius: 9px; padding: 8px 10px;
+    background: rgba(255, 255, 255, .015);
+  }
+  .atk .top { display: flex; align-items: baseline; gap: 8px; }
+  .atk .nm { font-weight: 600; font-size: 13px; flex: 1; }
+  .atk .dmg { font-family: var(--display); font-size: 18px; color: var(--gold); }
+  .atk .cost { display: flex; gap: 2px; margin-bottom: 4px; }
+  .atk .txt { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.45; }
+  .sectitle { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin: 14px 0 7px; }
+  .zonegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
+  .zonegrid .poke { width: 100%; }
+  .zonegrid .pname { font-size: 10px; }
+  .modalnote { color: var(--faint); font-size: 12px; }
+
+  #toast {
+    position: fixed; right: 18px; bottom: 18px; z-index: 60; max-width: 380px;
+    display: none; padding: 10px 14px; font-size: 12.5px;
+    background: #1a1012; border: 1px solid rgba(255, 111, 94, .45); border-left: 3px solid var(--danger);
+    border-radius: 9px; box-shadow: var(--shadow);
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1180px) {
+    .stage { grid-template-columns: minmax(0, 1fr) 330px; }
+    .statcol { flex-basis: 140px; }
+  }
+  @media (max-width: 980px) {
+    .game { height: auto; overflow: visible; }
+    .stage { display: flex; flex-direction: column; }
+    .tablecol { overflow: visible; }
+    .tablecol::before { display: none; }
+    .rail { border-left: 0; border-top: 1px solid var(--edge-soft); }
+    .actions { max-height: none; }
+    .logpanel { min-height: 260px; }
+    .zone.opp { flex: none; padding-bottom: 10px; }
+    .zone.me { flex: none; }
+    .topbar .matchline { display: none; }
+    .benchrow { overflow-x: auto; padding-bottom: 4px; }
+    .fan { overflow-x: auto; padding-bottom: 8px; }
+    .handtray { align-items: flex-start; }
+    .handlabel { padding-top: 10px; }
+  }
+  @media (max-width: 760px) {
+    .deckgrid { grid-template-columns: 1fr; gap: 14px; }
+    .vs { margin: -8px auto; width: 42px; height: 42px; font-size: 14px; box-shadow: 0 0 0 6px var(--ink); }
+    .hero h1 { font-size: 38px; }
+    .setup-top { padding-top: 16px; }
+    .setup main { padding-top: 26px; }
+    #versionLine { display: none; }
+    .topbar { height: 52px; padding: 0 10px; gap: 6px; }
+    .topbar .brand { font-size: 18px; }
+    .topbar .sep, #refreshBtn { display: none; }
+    .topbar .turninfo .tlabel { display: none; }
+    .topbar .turninfo .tnum { font-size: 18px; }
+    .topbar .phase { display: none; }
+    .seatswitch { padding: 2px; gap: 2px; }
+    .seatswitch button { padding: 4px 8px; }
+    .seatswitch button small { display: none; }
+    #newGameBtn { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+    .zone { padding: 6px 10px 4px; }
+    .zonehead { margin-bottom: 5px; gap: 6px; }
+    .zonehead .meta { display: none; }
+    .zonebody {
+      display: grid; grid-template-columns: auto minmax(0, 1fr);
+      align-items: end; gap: 8px;
+    }
+    .activecol { grid-column: 1; }
+    .benchcol { grid-column: 2; min-width: 0; }
+    .benchrow { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 3px; }
+    .benchrow .poke { width: 48px; flex: 0 0 48px; max-width: none; }
+    .activecol .poke { width: 88px !important; }
+    .statcol {
+      grid-column: 1 / -1; flex-direction: row; align-items: center; flex-wrap: wrap;
+      gap: 10px; border-left: 0; border-top: 1px solid rgba(255, 255, 255, .05);
+      padding: 6px 0 0; margin-top: 3px; flex-basis: auto;
+    }
+    .statcol .prizes { flex-direction: row; align-items: center; gap: 8px; }
+    .statgrid { display: flex; gap: 10px; }
+    .flags { display: none; }
+    .poke .pname { font-size: 10px; }
+    .handcard { width: 72px; margin-left: -8px; }
+    .handlabel .hint { display: none; }
+    .handlabel { min-width: 34px; }
+    .handtray { padding: 2px 10px 8px; }
+    .fan { overflow-x: auto; justify-content: flex-start; }
+    .sheet { grid-template-columns: 1fr; padding: 16px; gap: 14px; }
+    #zoneSheet { grid-template-columns: minmax(0, 1fr); }
+    .sheet .bigart { max-width: 240px; margin: 0 auto; }
+    .midline { padding: 0 10px; gap: 8px; }
+    .stadiumline b { max-width: 86px; }
+    .stadiumline span { display: none; }
+    .turnemblem .who span { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>ct-arena</h1>
-  <span class="tag">本地左右手互搏 · ct-ui/1 · 无 AI</span>
-  <span class="spacer"></span>
-  <span class="tag mono" id="versionLine">loading…</span>
-</header>
 
-<main>
-  <section id="setup">
-    <h2>选择两副卡组</h2>
-    <p class="muted" style="margin-top:-4px">
-      可直接用内置卡组，或粘贴 / 上传 PTCGL 文本卡表（必须正好 60 张）。本地 hotseat，无需账号。
-    </p>
-    <div class="deck-grid">
-      <div class="deck-card" data-seat="0">
-        <h2>Player 0（先手视角）</h2>
-        <div class="row">
-          <select class="builtin" aria-label="Player 0 built-in deck"></select>
-          <label class="file">上传 .txt<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+<!-- ============================== SETUP ============================== -->
+<div class="setup" id="setup">
+  <div class="setup-top">
+    <a class="brand" href="/play">ct<span class="dot">·</span>arena</a>
+    <span class="chip live" id="setupEngine"><span class="dot"></span><span id="setupEngineText">连接引擎…</span></span>
+    <span class="spacer"></span>
+    <span class="engine-chip mono" id="versionLine">loading…</span>
+  </div>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">本地双人同屏</div>
+      <h1>同一块屏幕，<br><span class="soft">两个座位。</span></h1>
+      <p>不用登录，不用开两个浏览器。选两副 <b>60 张</b>卡组，轮流出牌、攻击、拿奖赏卡。
+        所有规则判定都由 <b>ct_engine</b> 在服务端完成。</p>
+    </section>
+
+    <div class="deckgrid">
+      <article class="deckbox" data-seat="0">
+        <div class="deckbox-head">
+          <span class="seatdot"></span>
+          <span class="who">座位 0</span>
+          <span class="order">先手视角</span>
+          <span class="spacer"></span>
+          <span class="chip mono" data-deckcount>60 张</span>
         </div>
-        <textarea class="decktext" spellcheck="false" placeholder="留空则使用上面的内置卡组；或粘贴 PTCGL 卡表…"></textarea>
-        <div class="deck-meta muted"></div>
-      </div>
-      <div class="deck-card" data-seat="1">
-        <h2>Player 1（后手视角）</h2>
-        <div class="row">
-          <select class="builtin" aria-label="Player 1 built-in deck"></select>
-          <label class="file">上传 .txt<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+        <div class="field">
+          <label class="field-label">内置卡组</label>
+          <select class="deckpick builtin" aria-label="座位 0 内置卡组"></select>
         </div>
-        <textarea class="decktext" spellcheck="false" placeholder="留空则使用上面的内置卡组；或粘贴 PTCGL 卡表…"></textarea>
-        <div class="deck-meta muted"></div>
+        <div class="deckbox-actions">
+          <label class="filebtn">导入卡表<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+          <button type="button" class="btn sm ghost pastetoggle">粘贴卡表</button>
+          <button type="button" class="btn sm ghost exportbtn hidden">收起</button>
+        </div>
+        <textarea class="decktext hidden" spellcheck="false" placeholder="粘贴 PTCGL 卡表，例如：&#10;4 Charizard ex OBF 125&#10;…&#10;（留空则使用上面的内置卡组）"></textarea>
+        <div class="deckstatus">
+          <span class="bar"><i></i></span>
+          <span class="label">内置卡组</span>
+        </div>
+      </article>
+
+      <div class="vs" aria-hidden="true">VS</div>
+
+      <article class="deckbox" data-seat="1">
+        <div class="deckbox-head">
+          <span class="seatdot"></span>
+          <span class="who">座位 1</span>
+          <span class="order">后手视角</span>
+          <span class="spacer"></span>
+          <span class="chip mono" data-deckcount>60 张</span>
+        </div>
+        <div class="field">
+          <label class="field-label">内置卡组</label>
+          <select class="deckpick builtin" aria-label="座位 1 内置卡组"></select>
+        </div>
+        <div class="deckbox-actions">
+          <label class="filebtn">导入卡表<input type="file" accept=".txt,text/plain" class="deckfile"></label>
+          <button type="button" class="btn sm ghost pastetoggle">粘贴卡表</button>
+          <button type="button" class="btn sm ghost exportbtn hidden">收起</button>
+        </div>
+        <textarea class="decktext hidden" spellcheck="false" placeholder="粘贴 PTCGL 卡表，例如：&#10;4 Charizard ex OBF 125&#10;…&#10;（留空则使用上面的内置卡组）"></textarea>
+        <div class="deckstatus">
+          <span class="bar"><i></i></span>
+          <span class="label">内置卡组</span>
+        </div>
+      </article>
+    </div>
+
+    <div class="startbar">
+      <button class="btn primary" id="startBtn">开始对局<span aria-hidden="true">→</span></button>
+      <label class="seed">种子
+        <input id="seedInput" type="number" min="0" max="9007199254740991" value="42">
+        <button type="button" id="seedRandom" title="随机种子">随机</button>
+      </label>
+      <button class="btn ghost" id="exampleBtn">载入示例卡表</button>
+      <span id="setupMsg" role="status"></span>
+    </div>
+
+    <footer class="setup-foot">
+      <span>对局状态只保存在本进程内存里，重启服务即清空。</span>
+      <span>卡图来自 TCGdex，经由本机缓存代理。</span>
+    </footer>
+  </main>
+</div>
+
+<!-- ============================== GAME ============================== -->
+<div class="game hidden" id="game">
+  <header class="topbar">
+    <a class="brand" href="/play" aria-label="ct-arena">ct<span class="dot">·</span>arena</a>
+    <span class="sep" aria-hidden="true"></span>
+    <div class="seatswitch" id="seatTabs" role="tablist" aria-label="视角座位"></div>
+    <div class="matchline">
+      <b id="matchDecks">—</b>
+      <span class="chip mono" id="matchId">—</span>
+    </div>
+    <span class="spacer"></span>
+    <div class="turninfo">
+      <span class="tlabel">Turn</span>
+      <span class="tnum" id="turnNum">—</span>
+      <span class="phase" id="phaseLabel"></span>
+    </div>
+    <span class="sep" aria-hidden="true"></span>
+    <button class="iconbtn" id="refreshBtn" title="刷新状态" aria-label="刷新状态">↻</button>
+    <button class="btn sm ghost" id="newGameBtn">新对局</button>
+  </header>
+
+  <div class="stage">
+    <main class="tablecol" id="tablecol">
+      <section class="zone opp" id="oppZone" data-seat="0" aria-label="对手区域"></section>
+      <div class="midline">
+        <div class="stadiumline" id="stadiumLine"></div>
+        <div class="turnemblem" id="turnEmblem">
+          <div class="ring" id="emblemTurn">T—</div>
+          <div class="who"><b id="emblemWho">等待开局</b><span id="emblemSub">—</span></div>
+        </div>
       </div>
-    </div>
-    <div class="setup-actions">
-      <button class="primary" id="startBtn">开始对局</button>
-      <button class="ghost" id="exampleBtn">载入示例卡组</button>
-      <label class="seed">Seed <input id="seedInput" type="number" min="0" max="9007199254740991" value="42"></label>
-      <span id="setupMsg"></span>
-    </div>
-  </section>
+      <section class="zone me" id="ownZone" data-seat="1" aria-label="我的区域"></section>
+      <div class="handtray" id="handTray"></div>
+    </main>
 
-  <section id="game" class="hidden">
-    <div class="toolbar">
-      <div class="seat-tabs" id="seatTabs"></div>
-      <button class="ghost" id="refreshBtn">刷新</button>
-      <span class="grow"></span>
-      <span class="meta" id="matchMeta"></span>
-      <button class="ghost" id="newGameBtn">新对局</button>
-    </div>
-    <div id="banner" class="banner hidden"></div>
-    <div class="board">
-      <article class="player" id="opponentPanel"></article>
-      <article class="player own" id="ownPanel"></article>
-    </div>
-    <div class="bottom">
-      <section class="panel">
-        <h3>可用动作</h3>
-        <div id="actions"></div>
+    <aside class="rail" aria-label="操作与战报">
+      <div class="promptcard" id="promptCard"></div>
+      <div class="actions" id="actions"></div>
+      <div class="actionfoot" id="actionFoot"></div>
+      <section class="logpanel">
+        <header class="loghead">
+          <h3>战报</h3>
+          <span class="spacer"></span>
+          <span class="count" id="logCount"></span>
+        </header>
+        <ol class="loglist" id="log"></ol>
+        <button class="newlog hidden" id="logJump" type="button">↓ 回到最新</button>
       </section>
-      <section class="panel">
-        <h3>事件</h3>
-        <ol class="log" id="log"></ol>
-      </section>
-    </div>
-  </section>
+    </aside>
+  </div>
+</div>
 
-  <footer>
-    ct-arena 骨架 · 卡表与规则由 <span class="mono">ct_engine</span> 提供 ·
-    对局状态仅存于本进程内存，重启即清空
-  </footer>
-</main>
+<!-- card detail -->
 <div id="cardModal" class="modal hidden">
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-label="卡牌详情">
-    <button class="modal-close" type="button" data-close aria-label="关闭">×</button>
-    <img id="modalImage" alt="">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="卡牌详情" id="cardSheet">
+    <button class="close" type="button" data-close aria-label="关闭">×</button>
+    <div id="modalArt"></div>
     <div id="modalInfo"></div>
   </div>
 </div>
-<div id="toast"></div>
+
+<!-- zone list -->
+<div id="zoneModal" class="modal hidden">
+  <div class="backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-label="区域卡牌" id="zoneSheet">
+    <button class="close" type="button" data-close aria-label="关闭">×</button>
+    <div id="zoneInfo" style="grid-column: 1 / -1"></div>
+  </div>
+</div>
+
+<div id="toast" role="alert"></div>
 
 <script>
 (() => {
@@ -308,47 +935,172 @@
 
   const state = {
     cards: new Map(),
-    decks: [],
+    decks: {},
+    deckNames: [],
     matchId: null,
+    matchLabels: [],
     snapshot: null,
     seat: 0,
     busy: false,
-    followActing: true,
     version: null,
+    selectedHand: null,   // hand index
+    selectedCard: null,   // card def
+    logScroll: true,
+    retrySeq: null,
   };
 
-  const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  window.__arena = state; // debug hook for local tooling; no privileged data
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
   }[c]));
 
-  const CARD_KIND_LABEL = { 0: "宝可梦", 1: "训练家", 2: "能量" };
-  const PHASE_LABEL = { Setup: "开局", PlayerTurn: "行动", Finished: "结束" };
-  const EVENT_LABEL = {
-    ActionTaken: "行动", TurnStarted: "回合开始", AttackUsed: "使用招式",
-    PokemonKO: "宝可梦昏厥", PrizeTaken: "拿取奖赏", DeckShuffled: "洗牌",
-    GameFinished: "对局结束",
+  const CARD_KIND = { 0: "宝可梦", 1: "训练家", 2: "能量" };
+  const TRAINER_KIND = { 0: "物品", 1: "支援者", 2: "竞技场", 3: "宝可梦道具" };
+  const STAGE = { 0: "基础", 1: "1 阶进化", 2: "2 阶进化" };
+  const PHASE = { Setup: "开局", PlayerTurn: "行动中", Finished: "已结束" };
+
+  const ENERGY = {
+    0: { name: "草", color: "#4fbf6f" },
+    1: { name: "火", color: "#ff7a4d" },
+    2: { name: "水", color: "#4aa8ff" },
+    3: { name: "雷", color: "#f2d24b" },
+    4: { name: "超", color: "#b07cff" },
+    5: { name: "斗", color: "#e08a5b" },
+    6: { name: "恶", color: "#7f8db3" },
+    7: { name: "钢", color: "#a8bccd" },
+    8: { name: "龙", color: "#c9a24e" },
+    9: { name: "无", color: "#c7d0dc" },
   };
-  const WINNER_LABEL = { 0: "Player 0 获胜", 1: "Player 1 获胜", 2: "平局", 3: "需要突然死亡" };
 
-  const ACTION_GROUPS = [
-    { title: "出牌 / 手牌", kinds: ["play_hand_on_slot", "select_hand"] },
-    { title: "攻击", kinds: ["attack"] },
-    { title: "撤退", kinds: ["retreat_to_bench"] },
-    { title: "选择", kinds: ["select_bench", "select_prize", "select_active_energy"] },
-    { title: "结束", kinds: ["end_or_done"] },
-    { title: "其他（旧版引擎占位）", kinds: ["engine_index"] },
-  ];
+  const PENDING = {
+    1: "选择出战宝可梦", 2: "选择后备宝可梦", 3: "重新抽牌", 4: "弃掉手牌",
+    5: "抽牌", 6: "抽牌至手牌上限", 7: "洗牌", 8: "洗手牌并抽牌", 9: "手牌放回牌库底",
+    10: "弃手牌并抽牌", 11: "从牌库检索", 12: "从弃牌堆检索", 13: "查看牌库顶",
+    14: "从牌库顶选取", 15: "拉出对手宝可梦", 16: "选择己方宝可梦", 17: "选择进化形态",
+    18: "放置伤害指示物", 19: "移动伤害指示物", 20: "弃掉场上能量", 21: "结算累积伤害",
+    22: "选择狙击目标", 23: "弃掉撤退能量", 24: "后备区超限弃牌", 25: "拿取奖赏卡",
+    26: "选择新的出战宝可梦", 27: "结算中", 28: "结束回合中",
+  };
 
-  function toast(message) {
-    const el = $("#toast");
-    el.textContent = message;
-    el.style.display = "block";
-    clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => { el.style.display = "none"; }, 5000);
+  const KIND_LABEL = {
+    play_hand_on_slot: "出牌", attack: "招式", retreat_to_bench: "撤退",
+    select_bench: "选择后备", select_prize: "拿奖赏", select_active_energy: "选能量",
+    select_hand: "选手牌", select_deck: "检索牌库", select_discard: "检索弃牌",
+    select_number: "选牌", select_energy: "选能量",
+    use_ability: "特性", play_card: "出牌", attach_energy: "贴能", evolve: "进化",
+    choose_card: "选牌", choose_pokemon: "选宝可梦", confirm: "确认", pass: "跳过",
+    use_stadium: "竞技场", end_or_done: "结束", engine_index: "旧版动作",
+  };
+  const GROUP_ORDER = ["attack", "play", "select", "retreat", "other"];
+  const GROUP_TITLE = {
+    attack: "招式", play: "出牌与贴能", select: "选择",
+    retreat: "撤退", other: "其他",
+  };
+  const WINNER = { 0: "Player 0 获胜", 1: "Player 1 获胜", 2: "平局", 3: "需要突然死亡" };
+  // ct_engine 0.2.x serializes the winner enum as {"Winner": 1} while the
+  // ct-ui/1 schema says integer; accept both.
+  function winnerSeatOf(value) {
+    if (value == null) return null;
+    if (typeof value === "number") return value;
+    if (typeof value === "object") {
+      const raw = "Winner" in value ? value.Winner : value.winner;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  }
+  const prettyLabel = (label) => String(label ?? "").replace(/^Choose (\d+)$/, "选择第 $1 张");
+  const EVENT_ICON = {
+    TurnStarted: "▸", PokemonKO: "✕", PrizeTaken: "★", DeckShuffled: "↻", GameFinished: "■",
+  };
+
+  // ---------------------------------------------------------------- utils
+  const card = (id) => state.cards.get(Number(id)) || null;
+  const cardName = (id) => (id ? (card(id)?.name || `#${id}`) : "—");
+  const energyInfo = (type) => ENERGY[Number(type)] || ENERGY[9];
+
+  function typeColor(id) {
+    const c = card(id);
+    if (!c) return "#c7d0dc";
+    if (c.kind === 2) return energyInfo(c.energy_type).color;
+    if (c.kind === 1) return "#8fa1b3";
+    return energyInfo(c.energy_type).color;
   }
 
+  // Arena proxy paths take a ?size= query; absolute CDN URLs append /<size>.webp.
+  function imageSrc(id, size = "low") {
+    const c = card(id);
+    if (!c || !c.image) return null;
+    return c.image.startsWith("/") ? `${c.image}?size=${size}` : `${c.image}/${size}.webp`;
+  }
+
+  function artHtml(id) {
+    const src = imageSrc(id);
+    const name = cardName(id);
+    if (!src) return `<span class="artname">${esc(name)}</span>`;
+    return `<img loading="lazy" src="${esc(src)}" alt=""
+      onerror="this.style.display='none'; this.parentElement.classList.add('noimg')"><span class="artname">${esc(name)}</span>`;
+  }
+
+  function pipHtml(type, title) {
+    const e = energyInfo(type);
+    return `<span class="pip" style="--pip:${e.color}" title="${esc(title || e.name + "能量")}"></span>`;
+  }
+
+  function thumbHtml(id) {
+    const src = id ? imageSrc(id) : null;
+    if (!src) return `<span class="thumb noimg"></span>`;
+    return `<span class="thumb"><img src="${esc(src)}" alt=""
+      onerror="this.style.display='none'; this.parentElement.classList.add('noimg')"></span>`;
+  }
+
+  function energyPips(defs, cap = 6) {
+    if (!defs || !defs.length) return "";
+    const counts = new Map();
+    for (const id of defs) {
+      const c = card(id);
+      const t = c ? Number(c.energy_type) : 9;
+      counts.set(t, (counts.get(t) || 0) + 1);
+    }
+    let out = "";
+    let shown = 0;
+    for (const [type, n] of counts) {
+      const e = energyInfo(type);
+      if (shown >= cap) break;
+      if (n > 1) {
+        out += `<span class="pip more" style="--pip:${e.color}" title="${esc(e.name)}能量 ×${n}">${n}</span>`;
+      } else {
+        out += pipHtml(type, `${e.name}能量`);
+      }
+      shown += 1;
+    }
+    return `<div class="energyrow">${out}</div>`;
+  }
+
+  function toolPips(defs) {
+    if (!defs || !defs.length) return "";
+    return `<div class="tools">${defs.slice(0, 3).map((id) =>
+      `<span class="toolpip" title="道具 · ${esc(cardName(id))}">⚒</span>`).join("")}</div>`;
+  }
+
+  function vsRecord(view, prefix) {
+    const known = (view[`${prefix}_known_prize_pool`] || []).filter(Boolean);
+    if (known.length) return known;
+    return (view[`${prefix}_face_up_prizes`] || []).filter(Boolean);
+  }
+
+  function seatOfView(view, prefix) {
+    return prefix === "my" ? view.viewer : 1 - view.viewer;
+  }
+
+  function slotLabel(ownerSeat, slotIndex) {
+    if (slotIndex === 0) return "战斗场";
+    return `后备 ${slotIndex}`;
+  }
+
+  // ---------------------------------------------------------------- api
   async function api(path, options = {}) {
     const response = await fetch(path, options);
     const data = await response.json().catch(() => ({}));
@@ -359,294 +1111,37 @@
     return data;
   }
 
-  function cardName(id) {
-    if (!id) return "—";
-    const card = state.cards.get(Number(id));
-    return card ? card.name : `#${id}`;
+  function toast(message) {
+    const el = $("#toast");
+    el.textContent = message;
+    el.style.display = "block";
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => { el.style.display = "none"; }, 5200);
   }
 
-  function cardImageBase(id) {
-    const card = state.cards.get(Number(id));
-    return card && card.image ? card.image : null;
-  }
-
-  // Arena proxy paths take a ?size= query; absolute CDN URLs append /<size>.webp.
-  function cardImageSrc(id, size) {
-    const base = cardImageBase(id);
-    if (!base) return null;
-    return base.startsWith("/") ? `${base}?size=${size}` : `${base}/${size}.webp`;
-  }
-
-  function cardArtHtml(id, extraClass = "") {
-    const src = cardImageSrc(id, "low");
-    const name = cardName(id);
-    return `<span class="card-art ${extraClass} ${src ? "" : "noimg"}">
-      ${src ? `<img loading="lazy" src="${escapeHtml(src)}" alt="" onerror="this.style.display='none';this.parentElement.classList.add('noimg')">` : ""}
-      <span class="card-art-name">${escapeHtml(name)}</span>
-    </span>`;
-  }
-
-  function cardTile(id) {
-    return `<button type="button" class="card-tile" data-card="${Number(id)}" title="${escapeHtml(cardName(id))}">
-      ${cardArtHtml(id)}
-      <span class="card-tile-name">${escapeHtml(cardName(id))}</span>
-    </button>`;
-  }
-
-  function slotHtml(slot, label) {
-    if (!slot || !slot.occupied) {
-      return `<div class="slot empty">${escapeHtml(label)} · 空</div>`;
-    }
-    const maxHp = slot.max_hp || 0;
-    const damage = slot.damage || 0;
-    const energy = (slot.energy_defs || []).map(cardName);
-    const tools = (slot.tool_defs || []).map(cardName);
-    const bits = [];
-    if (energy.length) bits.push("能量: " + energy.join(", "));
-    if (tools.length) bits.push("道具: " + tools.join(", "));
-    if (slot.conditions) bits.push(`状态码 ${slot.conditions}`);
-    return `
-      <div class="slot">
-        <button type="button" class="slot-art" data-card="${Number(slot.top_card_def)}" title="${escapeHtml(cardName(slot.top_card_def))}">
-          ${cardArtHtml(slot.top_card_def)}
-        </button>
-        <div class="slot-body">
-          <span class="hp ${damage ? "hurt" : ""}">${damage}${maxHp ? " / " + maxHp : ""}</span>
-          <div class="name">${escapeHtml(cardName(slot.top_card_def))}</div>
-          <div class="stats">${escapeHtml(label)}${slot.retreat_cost ? " · 撤退 " + slot.retreat_cost : ""}</div>
-          ${bits.length ? `<div class="stats">${escapeHtml(bits.join(" · "))}</div>` : ""}
-        </div>
-      </div>`;
-  }
-
-  function benchHtml(slots) {
-    const occupied = (slots || []).filter((s) => s && s.occupied);
-    if (!occupied.length) return `<div class="slot empty">后备 · 空</div>`;
-    return occupied.map((s, i) => slotHtml(s, `后备 ${i + 1}`)).join("");
-  }
-
-  function playerHtml(view, own) {
-    const prefix = own ? "my" : "opp";
-    const hand = view[`${prefix}_hand`];
-    const handCount = own ? (hand || []).length : view.opp_hand_count;
-    const active = view[`${prefix}_active`];
-    const bench = view[`${prefix}_bench`];
-    const discards = view[`${prefix}_discard`] || [];
-    const lost = view[`${prefix}_lost_zone`] || [];
-    const prizesLeft = view[`${prefix}_prizes_left`];
-    const faceUp = (view[`${prefix}_face_up_prizes`] || []).filter((x) => x);
-    const deckCount = view[`${prefix}_deck_count`];
-    const handHtml = own
-      ? `<div class="hand">${(hand || []).map(cardTile).join("") || '<span class="muted">无手牌</span>'}</div>`
-      : `<div class="hand">${Array.from({ length: Math.min(handCount || 0, 20) }, () => '<span class="card-tile facedown" aria-hidden="true"></span>').join("") || '<span class="muted">无手牌</span>'}</div>`;
-    const stadium = view.stadium_def
-      ? `<span>竞技场: ${escapeHtml(cardName(view.stadium_def))}</span>` : "";
-    return `
-      <div class="player-head">
-        <span class="who">${own ? "你" : "对手"} · Player ${own ? view.viewer : 1 - view.viewer}</span>
-        <span class="counts">
-          <span>手牌 ${handCount}</span>
-          <span>牌库 ${deckCount}</span>
-          <span>奖赏 ${prizesLeft}${faceUp.length ? " (" + faceUp.map(cardName).join(", ") + ")" : ""}</span>
-        </span>
-      </div>
-      <div class="zones">
-        <div>
-          <div class="zone-title">场上</div>
-          <div class="slots">
-            ${slotHtml(active, "战斗场")}
-            ${benchHtml(bench)}
-          </div>
-        </div>
-        <div>
-          <div class="zone-title">${own ? "手牌" : "对手手牌"}</div>
-          ${handHtml}
-          <div class="zone-line">
-            <span>弃牌 ${discards.length}</span>
-            <span>迷失区 ${lost.length}</span>
-            ${stadium}
-            ${own ? `<span>本回合已贴能: ${view.my_energy_attached_this_turn ? "是" : "否"}</span>` : ""}
-          </div>
-        </div>
-      </div>`;
-  }
-
-  function groupFor(kind) {
-    const known = new Set(ACTION_GROUPS.flatMap((g) => g.kinds));
-    const group = ACTION_GROUPS.find((g) => g.kinds.includes(kind));
-    return group || (known.has(kind) ? null : { title: "其他", kinds: [] });
-  }
-
-  function renderActions(snapshot) {
-    const actions = snapshot.actions || snapshot.legal_actions || [];
-    const box = $("#actions");
-    if (!actions.length) {
-      const acting = snapshot.view.acting_player;
-      const note = snapshot.is_over
-        ? "对局已结束。"
-        : acting == null
-          ? "当前没有待处理动作。"
-          : `等待 Player ${acting} 行动。点击上方座位标签可切换视角。`;
-      box.innerHTML = `<div class="empty-note">${escapeHtml(note)}</div>`;
-      return;
-    }
-    const groups = new Map();
-    for (const action of actions) {
-      const group = groupFor(action.kind) || { title: "其他", kinds: [] };
-      if (!groups.has(group.title)) groups.set(group.title, []);
-      groups.get(group.title).push(action);
-    }
-    const order = [...ACTION_GROUPS.map((g) => g.title), "其他"];
-    box.innerHTML = order.filter((t) => groups.has(t)).map((title) => `
-      <div class="action-group">
-        <div class="gtitle">${escapeHtml(title)}</div>
-        <div class="action-buttons">
-          ${groups.get(title).map((action) => `
-            <button class="action k-${escapeHtml(action.kind)}" data-action="${Number(action.index)}">
-              <span>${escapeHtml(action.label || ("Action " + action.index))}</span>
-              <span class="kind">${escapeHtml(action.kind)}</span>
-            </button>`).join("")}
-        </div>
-      </div>`).join("");
-  }
-
-  function renderLog(snapshot) {
-    const list = $("#log");
-    const entries = Array.isArray(snapshot.log) ? snapshot.log : null;
-    if (entries === null) {
-      const events = snapshot.view.events || [];
-      if (!events.length) {
-        list.innerHTML = `<li class="muted">暂无事件</li>`;
-        return;
-      }
-      list.innerHTML = events.slice(-30).map((event) => {
-        const card = event.card_def ? ` · ${escapeHtml(cardName(event.card_def))}` : "";
-        const kind = EVENT_LABEL[event.kind] || event.kind;
-        return `<li><span class="t">#${event.seq} T${event.turn} P${event.actor}</span> <span class="k">${escapeHtml(kind)}</span>${card}</li>`;
-      }).join("");
-      list.scrollTop = list.scrollHeight;
-      return;
-    }
-    if (!entries.length) {
-      list.innerHTML = `<li class="muted">暂无记录</li>`;
-      return;
-    }
-    const coinLabel = { heads: "正面", tails: "反面", unknown: "未知" };
-    list.innerHTML = entries.slice(-80).map((entry) => {
-      const seat = entry.seat == null ? "" : ` P${entry.seat}`;
-      const time = `<span class="t">#${entry.seq ?? ""} T${entry.turn ?? ""}${seat}</span>`;
-      if (entry.type === "action") {
-        return `<li class="log-action">${time} <span class="k">${escapeHtml(entry.label)}</span> <span class="badge">${escapeHtml(entry.kind)}</span></li>`;
-      }
-      if (entry.type === "coin") {
-        const cls = entry.result === "heads" ? "coin-heads" : entry.result === "tails" ? "coin-tails" : "coin-unknown";
-        const count = entry.heads != null ? ` ×${entry.heads}` : "";
-        return `<li class="log-coin ${cls}">${time} <span class="k">🪙 硬币：${escapeHtml(coinLabel[entry.result] || entry.result)}${count}</span> <span class="badge inferred">推断</span><div class="log-detail">${escapeHtml(entry.detail || "")}</div></li>`;
-      }
-      if (entry.type === "note") {
-        return `<li class="log-note">${time} <span class="muted">${escapeHtml(entry.text)}</span></li>`;
-      }
-      if (entry.type === "event") {
-        const card = entry.card ? ` · ${escapeHtml(entry.card)}` : "";
-        return `<li class="log-event">${time} <span class="k">${escapeHtml(entry.text)}</span>${card}</li>`;
-      }
-      return "";
-    }).join("");
-    list.scrollTop = list.scrollHeight;
-  }
-
-  function render() {
-    const snapshot = state.snapshot;
-    if (!snapshot) return;
-    const view = snapshot.view;
-    const acting = view.acting_player;
-    const phase = PHASE_LABEL[view.phase] || view.phase;
-
-    $("#matchMeta").textContent =
-      `match ${snapshot.match_id} · seq ${snapshot.seq} · turn ${view.turn} · ${phase}` +
-      (snapshot.pending ? ` · ${snapshot.pending.kind}` : "");
-
-    const tabs = $("#seatTabs");
-    tabs.innerHTML = [0, 1].map((seat) => `
-      <button class="seat-tab ${seat === state.seat ? "active" : ""}" data-seat="${seat}">
-        P${seat}${seat === acting ? " · 行动中" : ""}${snapshot.is_over ? "" : ""}
-      </button>`).join("");
-
-    const banner = $("#banner");
-    if (snapshot.is_over) {
-      banner.classList.remove("hidden", "wait");
-      banner.textContent = WINNER_LABEL[view.winner] || "对局结束";
-    } else {
-      banner.classList.remove("hidden", "wait");
-      const mine = acting === state.seat;
-      banner.classList.toggle("wait", !mine);
-      banner.textContent = mine
-        ? `轮到 Player ${state.seat} 行动 · ${snapshot.prompt?.prompt_type || snapshot.pending?.kind || "选择动作"}`
-        : `正在查看 Player ${state.seat} 视角；轮到 Player ${acting ?? "?"} 行动。`;
-    }
-
-    $("#opponentPanel").innerHTML = playerHtml(view, false);
-    $("#ownPanel").innerHTML = playerHtml(view, true);
-    renderActions(snapshot);
-    renderLog(snapshot);
-  }
-
-  function applySnapshot(snapshot) {
-    state.snapshot = snapshot;
-    state.matchId = snapshot.match_id;
-    render();
-  }
-
-  async function refresh() {
-    if (!state.matchId) return;
-    const snapshot = await api(`/api/v1/matches/${state.matchId}/view?seat=${state.seat}`);
-    applySnapshot(snapshot);
-  }
-
-  async function act(index) {
-    if (state.busy || !state.snapshot || state.snapshot.is_over) return;
-    const snapshot = state.snapshot;
-    if (snapshot.view.acting_player !== state.seat) {
-      toast(`现在轮到 Player ${snapshot.view.acting_player} 行动`);
-      return;
-    }
-    state.busy = true;
-    document.querySelectorAll(".action").forEach((b) => { b.disabled = true; });
-    try {
-      const response = await api(`/api/v1/matches/${state.matchId}/actions`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ seat: state.seat, action: index }),
-      });
-      const next = response.view?.acting_player;
-      if (!response.is_over && next != null && next !== state.seat) {
-        state.seat = next;
-        await refresh();
-      } else {
-        applySnapshot(response);
-      }
-    } catch (error) {
-      toast(error.message);
-      await refresh().catch(() => {});
-    } finally {
-      state.busy = false;
-    }
-  }
-
-  async function switchSeat(seat) {
-    if (seat === state.seat) return;
-    state.seat = seat;
-    try {
-      await refresh();
-    } catch (error) {
-      toast(error.message);
-    }
-  }
-
+  // ---------------------------------------------------------------- setup
   function setupMessage(text, kind = "") {
     const el = $("#setupMsg");
     el.textContent = text;
     el.className = kind;
+  }
+
+  function deckStatus(deckbox, text, kind = "", pct = null) {
+    const status = $(".deckstatus", deckbox);
+    status.classList.remove("ok", "bad");
+    if (kind) status.classList.add(kind);
+    $(".label", status).textContent = text;
+    const bar = $(".bar i", status);
+    if (pct != null) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  }
+
+  function builtinDeck(deckbox) {
+    return $(".builtin", deckbox).value;
+  }
+
+  function deckSize(name) {
+    const meta = state.decks[name];
+    return meta && meta.size ? meta.size : 60;
   }
 
   async function parseIfPresent(textarea) {
@@ -660,127 +1155,946 @@
     return parsed.card_ids;
   }
 
-  async function startMatch() {
-    const cards = $$(".deck-card");
-    const decks = [];
-    setupMessage("校验卡组…");
-    try {
-      for (const card of cards) {
-        const parsed = await parseIfPresent(card.querySelector(".decktext"));
-        decks.push(parsed || card.querySelector(".builtin").value);
-        card.querySelector(".deck-meta").textContent = parsed
-          ? `已解析 ${parsed.length} 张`
-          : `使用内置卡组: ${card.querySelector(".builtin").value}`;
+  function bindSetup() {
+    $$(".deckbox").forEach((box) => {
+      const file = $(".deckfile", box);
+      const textarea = $(".decktext", box);
+      const paste = $(".pastetoggle", box);
+      const exportBtn = $(".exportbtn", box);
+      const pick = $(".builtin", box);
+
+      const showText = (show) => {
+        textarea.classList.toggle("hidden", !show);
+        exportBtn.classList.toggle("hidden", !show);
+        paste.classList.toggle("hidden", show);
+      };
+      paste.addEventListener("click", () => { showText(true); textarea.focus(); });
+      exportBtn.addEventListener("click", () => { showText(false); textarea.value = ""; syncPick(); });
+      pick.addEventListener("change", syncPick);
+
+      function syncPick() {
+        const name = pick.value;
+        $("[data-deckcount]", box).textContent = `${deckSize(name)} 张`;
+        if (!textarea.value.trim()) {
+          deckStatus(box, textarea.classList.contains("hidden")
+            ? `内置 · ${name}`
+            : "将使用内置卡组", "", 100);
+        }
       }
-      setupMessage("创建对局…");
+
+      file.addEventListener("change", async () => {
+        const chosen = file.files && file.files[0];
+        if (!chosen) return;
+        const text = await chosen.text();
+        textarea.value = text;
+        showText(true);
+        deckStatus(box, `已读取 ${chosen.name}`);
+        try {
+          const ids = await parseIfPresent(textarea);
+          if (ids) {
+            $("[data-deckcount]", box).textContent = `${ids.length} 张`;
+            deckStatus(box, `${chosen.name} · ${ids.length} 张`, ids.length === 60 ? "ok" : "bad", ids.length / 60 * 100);
+          }
+        } catch (error) {
+          deckStatus(box, `解析失败：${error.message}`, "bad");
+        }
+      });
+
+      let debounce = 0;
+      textarea.addEventListener("input", () => {
+        clearTimeout(debounce);
+        const text = textarea.value.trim();
+        if (!text) { syncPick(); return; }
+        deckStatus(box, "待校验…", "", 0);
+        debounce = setTimeout(async () => {
+          try {
+            const ids = await parseIfPresent(textarea);
+            if (ids) {
+              $("[data-deckcount]", box).textContent = `${ids.length} 张`;
+              deckStatus(box, ids.length === 60 ? "解析成功 · 60 张" : `解析得到 ${ids.length} 张（需要 60）`,
+                ids.length === 60 ? "ok" : "bad", ids.length / 60 * 100);
+            }
+          } catch (error) {
+            deckStatus(box, `解析失败：${error.message}`, "bad");
+          }
+        }, 450);
+      });
+      syncPick();
+    });
+
+    $("#startBtn").addEventListener("click", startMatch);
+    $("#seedRandom").addEventListener("click", () => {
+      $("#seedInput").value = String(Math.floor(Math.random() * 1e9));
+    });
+    $("#exampleBtn").addEventListener("click", async () => {
+      try {
+        const data = await api("/api/v1/decks/example");
+        $$(".deckbox").forEach((box) => {
+          $(".decktext", box).value = data.text;
+          $(".decktext", box).classList.remove("hidden");
+          $(".pastetoggle", box).classList.add("hidden");
+          $(".exportbtn", box).classList.remove("hidden");
+          $("[data-deckcount]", box).textContent = "60 张";
+          deckStatus(box, "示例卡表 · 60 张", "ok", 100);
+        });
+        setupMessage("示例卡表已填入两个座位。", "ok");
+      } catch (error) {
+        setupMessage(error.message, "error");
+      }
+    });
+  }
+
+  async function startMatch() {
+    const boxes = $$(".deckbox");
+    setupMessage("校验卡组…");
+    const btn = $("#startBtn");
+    btn.disabled = true;
+    try {
+      const decks = [];
+      const labels = [];
+      for (const box of boxes) {
+        const parsed = await parseIfPresent($(".decktext", box));
+        decks.push(parsed || builtinDeck(box));
+        labels.push(parsed ? "自定义卡组" : builtinDeck(box));
+        if (parsed && parsed.length !== 60) throw new Error(`卡组必须正好 60 张，当前 ${parsed.length} 张。`);
+      }
+      setupMessage("洗牌，发牌…");
       const seed = Number($("#seedInput").value) || 0;
       const snapshot = await api("/api/v1/matches", {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ p0_deck: decks[0], p1_deck: decks[1], seed }),
       });
+      state.matchLabels = labels;
       state.seat = snapshot.view.acting_player ?? 0;
+      state.selectedHand = null;
+      state.selectedCard = null;
       applySnapshot(snapshot);
       $("#setup").classList.add("hidden");
       $("#game").classList.remove("hidden");
       setupMessage("");
     } catch (error) {
       setupMessage(error.message, "error");
+    } finally {
+      btn.disabled = false;
     }
   }
 
-  function bindSetup() {
-    $$(".deck-card").forEach((card) => {
-      const file = card.querySelector(".deckfile");
-      const textarea = card.querySelector(".decktext");
-      const meta = card.querySelector(".deck-meta");
-      file.addEventListener("change", async () => {
-        const chosen = file.files && file.files[0];
-        if (!chosen) return;
-        const text = await chosen.text();
-        textarea.value = text;
-        meta.textContent = `已读取 ${chosen.name}`;
-        try {
-          const parsed = await parseIfPresent(textarea);
-          if (parsed) meta.textContent = `${chosen.name} · 已解析 ${parsed.length} 张`;
-        } catch (error) {
-          meta.textContent = `解析失败: ${error.message}`;
-        }
-      });
-      textarea.addEventListener("input", () => {
-        meta.textContent = textarea.value.trim() ? "粘贴内容待开始对局时校验" : "将使用内置卡组";
-      });
-    });
+  // ---------------------------------------------------------------- board
+  function pokeHtml(slot, opts) {
+    const { ownerSeat, index, own } = opts;
+    const isActive = index === 0;
+    const empty = !slot || !slot.occupied;
+    const sizeCls = isActive ? "active" : "bench";
+    if (empty) {
+      return `<button type="button" class="poke emptyslot ${sizeCls}" ${own ? "" : "disabled"}
+        aria-label="${isActive ? "战斗场空" : `后备 ${index} 空`}">
+        <span class="artwrap">
+          <span class="slotnum">${isActive ? "◆" : index}</span>
+          <span class="slotname">${isActive ? "空" : "空位"}</span>
+        </span>
+        <span class="plate"><span class="slotname">${isActive ? "战斗场 · 空" : `后备 ${index}`}</span></span>
+      </button>`;
+    }
+    const def = slot.top_card_def;
+    const type = typeColor(def);
+    const maxHp = Number(slot.max_hp || 0);
+    const dmg = Number(slot.damage || 0);
+    const remain = Math.max(0, maxHp - dmg);
+    const pct = maxHp ? (remain / maxHp) * 100 : 0;
+    const hpCls = pct <= 30 ? "low" : pct <= 60 ? "mid" : "";
+    const stack = (slot.pokemon_stack_defs || []).length;
+    const conditions = Number(slot.conditions || 0);
+    const tools = slot.tool_defs || [];
+    return `<button type="button" class="poke ${imageSrc(def) ? "" : "noimg"} ${sizeCls}"
+      data-card="${def}" data-owner="${ownerSeat}" data-slot="${index}"
+      style="--type:${type}" title="${esc(cardName(def))}">
+      <span class="artwrap">
+        ${artHtml(def)}
+        ${energyPips(slot.energy_defs || [])}
+        ${toolPips(tools)}
+        ${dmg ? `<span class="dmg" title="已受到 ${dmg} 点伤害">${dmg}</span>` : ""}
+        ${conditions ? `<span class="cond" title="状态位 ${conditions}">状态</span>` : ""}
+        ${stack > 1 ? `<span class="stack" title="进化叠放 ${stack} 张">×${stack}</span>` : ""}
+      </span>
+      <span class="plate">
+        <span class="pname">${esc(cardName(def))}</span>
+        <span class="php" title="${maxHp ? `${remain}/${maxHp}` : ""}">${maxHp ? remain : ""}</span>
+      </span>
+      ${maxHp ? `<span class="hpbar ${hpCls}"><i style="width:${pct}%"></i></span>` : ""}
+    </button>`;
+  }
 
-    $("#startBtn").addEventListener("click", startMatch);
-    $("#exampleBtn").addEventListener("click", async () => {
-      try {
-        const data = await api("/api/v1/decks/example");
-        $$(".decktext").forEach((textarea) => { textarea.value = data.text; });
-        $$(".deck-meta").forEach((meta) => { meta.textContent = "已载入示例卡表（60 张）"; });
-        setupMessage("示例卡组已填入两副；点“开始对局”。", "ok");
-      } catch (error) {
-        setupMessage(error.message, "error");
+  function prizesHtml(view, prefix) {
+    const seat = seatOfView(view, prefix);
+    const left = Number(view[`${prefix}_prizes_left`] || 0);
+    const faceUp = view[`${prefix}_face_up_prizes`] || [];
+    const anyOpen = faceUp.some((x) => x);
+    const chips = Array.from({ length: 6 }, (_, i) => {
+      if (i >= left) return `<span class="prizechip taken" title="已拿取"></span>`;
+      const up = faceUp[i];
+      if (up) {
+        return `<span class="prizechip open" title="明牌奖赏 · ${esc(cardName(up))}">${imageSrc(up) ? `<img src="${esc(imageSrc(up))}" alt="">` : ""}</span>`;
       }
-    });
-    $("#newGameBtn").addEventListener("click", () => {
-      state.matchId = null;
-      state.snapshot = null;
-      $("#game").classList.add("hidden");
-      $("#setup").classList.remove("hidden");
-    });
-    $("#refreshBtn").addEventListener("click", () => refresh().catch((e) => toast(e.message)));
+      return `<span class="prizechip" title="未翻开的奖赏卡"></span>`;
+    }).join("");
+    const tag = anyOpen ? `data-zone="prizes" data-seat="${seat}"` : "disabled";
+    return `<div class="prizes">
+      <div class="stat"><span>奖赏</span><b>${left}</b><span>/ 6</span></div>
+      <button class="prizechips" type="button" ${tag} aria-label="查看明牌奖赏">${chips}</button>
+    </div>`;
   }
 
-  function openCard(id) {
-    const card = state.cards.get(Number(id));
-    if (!card) return;
-    const modal = $("#cardModal");
-    const image = $("#modalImage");
-    const modalSrc = cardImageSrc(id, "high");
-    if (modalSrc) {
-      image.src = modalSrc;
-      image.classList.remove("hidden");
-    } else {
-      image.removeAttribute("src");
-      image.classList.add("hidden");
+  function zoneHtml(view, own) {
+    const prefix = own ? "my" : "opp";
+    const seat = seatOfView(view, prefix);
+    const active = view[`${prefix}_active`];
+    const bench = view[`${prefix}_bench`] || [];
+    const handCount = own ? (view.my_hand || []).length : Number(view.opp_hand_count || 0);
+    const acting = view.acting_player === seat;
+    const deck = view[`${prefix}_deck_count`];
+    const discard = (view[`${prefix}_discard`] || []).length;
+    const lost = (view[`${prefix}_lost_zone`] || []).length;
+    const benchSlots = bench.filter((s) => s && s.occupied).length;
+    const limit = own ? (view.my_bench_limit || 5) : 5;
+
+    const benchHtml = Array.from({ length: limit }, (_, i) => {
+      const slot = bench[i] || { occupied: false };
+      return pokeHtml(slot, { ownerSeat: seat, index: i + 1, own });
+    }).join("");
+
+    const flags = own ? `<div class="flags">
+      <span class="flag ${view.my_energy_attached_this_turn ? "on" : "off"}">贴能${view.my_energy_attached_this_turn ? " ✓" : ""}</span>
+      <span class="flag ${view.my_supporter_played_this_turn ? "on" : "off"}">支援者${view.my_supporter_played_this_turn ? " ✓" : ""}</span>
+      <span class="flag ${view.my_retreated_this_turn ? "on" : "off"}">撤退${view.my_retreated_this_turn ? " ✓" : ""}</span>
+      <span class="flag ${view.my_stadium_played_this_turn ? "on" : "off"}">竞技场${view.my_stadium_played_this_turn ? " ✓" : ""}</span>
+    </div>` : "";
+
+    const handPeek = own ? "" : `<div class="handpeek" title="对手手牌 ${handCount} 张">
+      ${Array.from({ length: Math.min(handCount, 7) }, () => `<span class="backmini"></span>`).join("")}
+      ${handCount > 7 ? `<span class="backmini more">+${handCount - 7}</span>` : ""}
+    </div>`;
+
+    return `<div class="zonehead">
+      <span class="seatbadge">
+        <span class="glow"></span><b>P${seat}</b>
+        <span class="who">${own ? "你" : "对手"}</span>
+      </span>
+      ${handPeek}
+      <span class="spacer"></span>
+      <span class="meta">
+        <span>手牌 <b>${handCount}</b></span>
+        <span>后备 <b>${benchSlots}</b>/${limit}</span>
+      </span>
+    </div>
+    <div class="zonebody">
+      <div class="activecol">
+        <div class="slotlabel">战斗场</div>
+        ${pokeHtml(active, { ownerSeat: seat, index: 0, own })}
+      </div>
+      <div class="benchcol">
+        <div class="slotlabel">后备区</div>
+        <div class="benchrow" style="grid-template-columns:repeat(${limit}, minmax(0, 1fr))">${benchHtml}</div>
+      </div>
+      <div class="statcol">
+        ${prizesHtml(view, prefix)}
+        <div class="statgrid">
+          <div class="stat"><span>牌库</span><b>${deck}</b></div>
+          <button class="stat" type="button" data-zone="discard" data-seat="${seat}" ${discard ? "" : "disabled"}>
+            <span>弃牌</span><b>${discard}</b>
+          </button>
+          <button class="stat" type="button" data-zone="lost" data-seat="${seat}" ${lost ? "" : "disabled"}>
+            <span>迷失</span><b>${lost}</b>
+          </button>
+          <div class="stat"><span>手牌</span><b>${handCount}</b></div>
+        </div>
+        ${flags}
+      </div>
+    </div>`;
+  }
+
+  function handHtml(view) {
+    const hand = view.my_hand || [];
+    const actions = currentActions();
+    const playable = new Set();
+    for (const a of actions) {
+      if (a.hand_index != null) playable.add(Number(a.hand_index));
     }
-    const kind = CARD_KIND_LABEL[card.kind] || "卡牌";
-    const attacks = (card.attacks || []).map((attack) => `
-      <li>${escapeHtml(attack.name)} <span class="muted">${Number(attack.damage || 0)}${attack.extra && attack.extra !== "None" ? " · " + escapeHtml(attack.extra) : ""}</span></li>`).join("");
+    const cards = hand.map((def, i) => {
+      const sel = state.selectedHand === i;
+      const can = playable.has(i);
+      return `<div class="handcard ${sel ? "selected" : ""} ${can ? "playable" : ""}" data-hand="${i}" data-name="${esc(cardName(def))}">
+        <button type="button" class="poke ${imageSrc(def) ? "" : "noimg"}" data-card="${def}" data-hand-index="${i}"
+             style="--type:${typeColor(def)}" title="${esc(cardName(def))}">
+          <span class="artwrap">${artHtml(def)}</span>
+        </button>
+      </div>`;
+    }).join("");
+    return `<div class="handlabel">
+      <span class="n">${hand.length}</span>
+      <span class="t">手牌</span>
+      <span class="hint">点选筛选动作<br>双击查看卡牌</span>
+    </div>
+    <div class="fan">${cards || '<span class="handempty">手牌为空</span>'}</div>`;
+  }
+
+  // ---------------------------------------------------------------- actions
+  function currentActions() {
+    const snapshot = state.snapshot;
+    if (!snapshot) return [];
+    if (Array.isArray(snapshot.actions) && snapshot.actions.length) return snapshot.actions;
+    if (Array.isArray(snapshot.legal_actions)) return snapshot.legal_actions;
+    return snapshot.actions || [];
+  }
+
+  function filteredActions(actions) {
+    if (state.selectedHand == null) return actions;
+    const idx = Number(state.selectedHand);
+    const matched = actions.filter((a) => {
+      if (a.hand_index != null) return Number(a.hand_index) === idx;
+      if (state.selectedCard != null && a.card_def != null) return Number(a.card_def) === Number(state.selectedCard);
+      return false;
+    });
+    return matched;
+  }
+
+  function actionGroupOf(action) {
+    const kind = String(action.kind || "");
+    if (kind === "attack") return "attack";
+    if (kind === "play_hand_on_slot" || kind === "play_card" ||
+        kind === "attach_energy" || kind === "evolve" || kind === "use_ability") return "play";
+    if (kind === "retreat_to_bench") return "retreat";
+    if (kind.startsWith("select") || kind.startsWith("choose") || kind === "confirm") return "select";
+    return "other";
+  }
+
+  function targetNote(action) {
+    const target = action.target_def ? cardName(action.target_def) : null;
+    const owner = action.target_player != null
+      ? (Number(action.target_player) === state.seat ? "我方" : "对方")
+      : "";
+    const slot = action.slot_index != null ? slotLabel(action.target_player, Number(action.slot_index)) : "";
+    if (target) return [owner, slot].filter(Boolean).join(" · ") + " · " + target;
+    return "";
+  }
+
+  function selectNote(action) {
+    const label = String(action.label || "");
+    if (/^Choose .+ as Active/i.test(label)) return "设为出战宝可梦";
+    if (/^Choose .+ as Bench/i.test(label)) return "放到后备区";
+    if (/from discard/i.test(label)) return "从弃牌堆选取";
+    if (/from deck/i.test(label)) return "从牌库选取";
+    if (/from hand/i.test(label)) return "从手牌选取";
+    if (/^Choose/i.test(label)) return "选择这张";
+    if (/^Discard/i.test(label)) return "弃掉这张";
+    if (/^Play/i.test(label)) return "打出这张";
+    if (/^Bench/i.test(label)) return "放到后备区";
+    if (/^Attach/i.test(label)) return "贴附能量";
+    if (/^Evolve/i.test(label)) return "进化";
+    return "选择这张";
+  }
+
+  function actionRow(action, opts = {}) {
+    const kind = action.kind;
+    const idx = Number(action.index);
+    const title = prettyLabel(action.label) || `Action ${idx}`;
+    const handAttr = action.hand_index != null ? `data-hint-hand="${Number(action.hand_index)}"` : "";
+    const targetAttr = (action.target_player != null && action.slot_index != null)
+      ? `data-hint-owner="${Number(action.target_player)}" data-hint-slot="${Number(action.slot_index)}"` : "";
+
+    if (kind === "attack") {
+      const c = card(action.card_def);
+      const atk = c && c.attacks ? c.attacks[Number(action.attack_index || 0)] : null;
+      const cost = atk ? (atk.cost || []).map((t) => pipHtml(t)).join("") : "";
+      const dmg = atk ? Number(atk.damage || 0) : 0;
+      const name = atk ? atk.name : title;
+      const attacker = c ? c.name : "";
+      const victim = action.target_def ? cardName(action.target_def) : "";
+      return `<button class="act attack" data-action="${idx}" ${handAttr} ${targetAttr} title="${esc(title)}">
+        <span class="body">
+          <span class="title">${esc(name)}</span>
+          <span class="note">${esc(attacker)}${victim ? " → " + esc(victim) : ""}</span>
+        </span>
+        <span class="tail">
+          ${cost ? `<span class="cost">${cost}</span>` : ""}
+          ${dmg ? `<span class="dmgval">${dmg}</span>` : ""}
+          <span class="go">›</span>
+        </span>
+      </button>`;
+    }
+
+    if (kind === "play_hand_on_slot") {
+      const thumb = thumbHtml(action.card_def);
+      const note = targetNote(action) || "选择目标";
+      return `<button class="act" data-action="${idx}" ${handAttr} ${targetAttr} title="${esc(title)}">
+        ${thumb}
+        <span class="body">
+          <span class="title">${esc(cardName(action.card_def))}</span>
+          <span class="note">${esc(note)}</span>
+        </span>
+        <span class="go">›</span>
+      </button>`;
+    }
+
+    const thumbId = action.card_def || action.target_def;
+    const thumb = thumbHtml(thumbId);
+    let note = "";
+    if (kind === "retreat_to_bench") note = `撤退到 ${cardName(action.target_def)}`;
+    else if (kind === "end_or_done") note = "结束当前回合";
+    else if (String(kind).startsWith("select")) note = selectNote(action);
+    else if (thumbId) note = opts.note || targetNote(action) || action.label;
+    else note = opts.note || targetNote(action) || KIND_LABEL[kind] || "";
+    return `<button class="act" data-action="${idx}" ${handAttr} ${targetAttr} title="${esc(title)}">
+      ${thumb}
+      <span class="body">
+        <span class="title">${esc(thumbId && kind !== "end_or_done" ? cardName(thumbId) : title)}</span>
+        <span class="note">${esc(note)}</span>
+      </span>
+      <span class="go">›</span>
+    </button>`;
+  }
+
+  function groupedActionHtml(actions) {
+    const orders = [...actions].sort((a, b) => Number(a.index) - Number(b.index));
+    const groups = new Map();
+    for (const a of orders) {
+      if (a.kind === "end_or_done") continue;
+      const key = actionGroupOf(a);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(a);
+    }
+    let html = "";
+    for (const key of GROUP_ORDER) {
+      const items = groups.get(key);
+      if (!items || !items.length) continue;
+      html += `<div class="agroup"><h4>${GROUP_TITLE[key]}<span class="n">${items.length}</span></h4>`;
+      if (key === "play") {
+        // Collapse "same card -> many targets" into one card row plus target chips.
+        const byCard = new Map();
+        for (const a of items) {
+          if (a.kind !== "play_hand_on_slot") { byCard.set(`single:${a.index}`, [a]); continue; }
+          const k = `${a.hand_index ?? "x"}:${a.card_def ?? "x"}`;
+          if (!byCard.has(k)) byCard.set(k, []);
+          byCard.get(k).push(a);
+        }
+        for (const list of byCard.values()) {
+          if (list.length === 1) { html += actionRow(list[0]); continue; }
+          const first = list[0];
+          html += `<button class="act" type="button" disabled>
+            ${thumbHtml(first.card_def)}
+            <span class="body">
+              <span class="title">${esc(cardName(first.card_def))}</span>
+              <span class="note">${list.length} 个可选目标</span>
+            </span>
+          </button>
+          <div class="targets">${list.map((a) => `
+            <button class="tchip" data-action="${Number(a.index)}"
+              ${a.hand_index != null ? `data-hint-hand="${Number(a.hand_index)}"` : ""}
+              ${a.target_player != null && a.slot_index != null ? `data-hint-owner="${Number(a.target_player)}" data-hint-slot="${Number(a.slot_index)}"` : ""}
+              title="${esc(a.label)}">→ ${esc(a.target_def ? cardName(a.target_def) : "目标")}
+              <small>${esc(a.target_player != null ? (Number(a.target_player) === state.seat ? "我方" : "对方") : "")}${a.slot_index != null ? " · " + slotLabel(a.target_player, Number(a.slot_index)) : ""}</small>
+            </button>`).join("")}</div>`;
+        }
+      } else {
+        html += items.map((a) => actionRow(a)).join("");
+      }
+      html += `</div>`;
+    }
+    return html;
+  }
+
+  function endActionHtml(actions) {
+    const end = actions.find((a) => a.kind === "end_or_done");
+    if (!end) return "";
+    const setup = state.snapshot?.view?.phase === "Setup";
+    return `<button class="endbtn" data-action="${Number(end.index)}">
+        <span>${setup ? "完成开局选择" : "结束回合"}</span>
+        <small>${esc(end.label || "Done")}</small>
+      </button>`;
+  }
+
+  function renderActions(snapshot) {
+    const all = currentActions();
+    const actions = filteredActions(all);
+    const box = $("#actions");
+    const foot = $("#actionFoot");
+    const view = snapshot.view;
+    const acting = view.acting_player;
+    const mine = acting != null && acting === state.seat;
+    foot.innerHTML = "";
+
+    if (snapshot.is_over) {
+      box.innerHTML = "";
+      return;
+    }
+    if (!all.length) {
+      const note = acting == null
+        ? "当前没有待处理动作。"
+        : `现在轮到 <b>P${acting}</b>。切到那个座位才能操作。`;
+      box.innerHTML = `<div class="emptyactions">${note}${mine
+        ? '<br>如果刚刚操作过，可能是状态还没刷新。<br><button class="btn sm" data-reload style="margin-top:8px">刷新动作</button>'
+        : ""}</div>`;
+      // A stale snapshot can briefly report "acting" with no actions after a
+      // forced resolution (retreat, etc.). Re-read once per sequence number.
+      if (mine && !snapshot.is_over && state.retrySeq !== snapshot.seq) {
+        state.retrySeq = snapshot.seq;
+        setTimeout(() => {
+          if (!state.busy && state.snapshot === snapshot) refresh().catch(() => {});
+        }, 550);
+      }
+      return;
+    }
+    if (!mine) {
+      box.innerHTML = `<div class="emptyactions">你在查看 <b>P${state.seat}</b> 的视角，这一手属于 <b>P${acting}</b>。<br>可以切换座位，或者等对手操作完。</div>`;
+      return;
+    }
+
+    const filterNote = state.selectedHand != null
+      ? `<div class="filterbar">
+           <button class="btn sm ghost resetfilter" id="resetFilter">× 取消筛选 · ${esc(cardName(state.selectedCard))}</button>
+           <button class="btn sm ghost" data-card="${Number(state.selectedCard)}">查看卡牌</button>
+         </div>`
+      : "";
+    const body = actions.length
+      ? groupedActionHtml(actions)
+      : `<div class="emptyactions">这张卡现在没有可用动作。点一下手牌取消筛选，或直接选别的动作。</div>`;
+    box.innerHTML = filterNote + (body || `<div class="emptyactions">没有可用动作。</div>`);
+    foot.innerHTML = endActionHtml(all);
+  }
+
+  // ---------------------------------------------------------------- log
+  function renderLog(snapshot) {
+    const list = $("#log");
+    const entries = Array.isArray(snapshot.log) ? snapshot.log : null;
+    const count = $("#logCount");
+    if (entries === null) {
+      const events = snapshot.view.events || [];
+      count.textContent = events.length ? `${events.length} 条` : "";
+      list.innerHTML = events.length
+        ? events.slice(-40).map((e) => `<li class="lg event p${e.actor}">
+            <span class="who">P${e.actor}</span>
+            <span class="txt">${esc(EVENT_LABEL_EVENT[e.kind] || e.kind)}${e.card_def ? " · " + esc(cardName(e.card_def)) : ""}</span>
+          </li>`).join("")
+        : `<li class="logempty">暂无事件。打出一张牌或结束回合后，这里会记录过程。</li>`;
+      if (state.logScroll) list.scrollTop = list.scrollHeight;
+      syncLogJump();
+      return;
+    }
+    count.textContent = entries.length ? `${entries.length} 条` : "";
+    if (!entries.length) {
+      list.innerHTML = `<li class="logempty">还没有动作记录。开局选择也会记在这里。</li>`;
+      syncLogJump();
+      return;
+    }
+
+    let html = "";
+    let prevTurn = null;
+    for (const entry of entries.slice(-120)) {
+      const turn = entry.turn;
+      if (turn != null && turn !== prevTurn) {
+        html += `<li class="lg-turn"><span>TURN ${String(turn).padStart(2, "0")}</span><i></i></li>`;
+        prevTurn = turn;
+      }
+      const seat = entry.seat == null ? "" : String(entry.seat);
+      const who = seat === "" ? "" : `<span class="who">P${esc(seat)}</span>`;
+      if (entry.type === "action") {
+        html += `<li class="lg p${esc(seat)}">
+          ${who}<span class="txt">${esc(entry.redacted ? "完成一次手牌选择（未公开）" : prettyLabel(entry.label))}</span>
+          <span class="k">${esc(KIND_LABEL[entry.kind] || entry.kind)}</span>
+        </li>`;
+      } else if (entry.type === "event") {
+        const icon = EVENT_ICON[entry.event] || "·";
+        html += `<li class="lg event p${esc(seat)}">
+          ${who}<span class="txt">${icon} ${esc(entry.text)}${entry.card ? " · " + esc(entry.card) : ""}</span>
+        </li>`;
+      } else if (entry.type === "coin") {
+        const cls = entry.result === "heads" ? "" : entry.result === "tails" ? "tails" : "unknown";
+        const label = entry.result === "heads" ? "硬币 · 正面" : entry.result === "tails" ? "硬币 · 反面" : "硬币 · 未知";
+        const head = entry.heads != null ? ` ×${entry.heads}` : "";
+        html += `<li class="lg coin ${cls} p${esc(seat)}">
+          ${who}<span class="txt">${label}${head}${entry.inferred ? '<span class="inf">推断</span>' : ""}
+          ${entry.detail ? `<span class="detail">${esc(entry.detail)}</span>` : ""}</span>
+        </li>`;
+      } else if (entry.type === "note") {
+        html += `<li class="lg note">${who}<span class="txt">${esc(entry.text)}</span></li>`;
+      }
+    }
+    list.innerHTML = html;
+    if (state.logScroll) list.scrollTop = list.scrollHeight;
+    syncLogJump();
+  }
+
+  function syncLogJump() {
+    const list = $("#log");
+    const jump = $("#logJump");
+    if (!list || !jump) return;
+    const near = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    state.logScroll = near;
+    jump.classList.toggle("hidden", near);
+  }
+  const EVENT_LABEL_EVENT = {
+    TurnStarted: "回合开始", AttackUsed: "使用招式", PokemonKO: "宝可梦昏厥",
+    PrizeTaken: "获得奖赏卡", DeckShuffled: "洗牌", GameFinished: "对局结束", ActionTaken: "行动",
+  };
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    const snapshot = state.snapshot;
+    if (!snapshot) return;
+    hintOff();
+    const view = snapshot.view;
+    const acting = view.acting_player;
+    const mine = acting != null && acting === state.seat;
+
+    document.documentElement.style.setProperty("--mine", state.seat === 0 ? "var(--p0)" : "var(--p1)");
+
+    $("#matchId").textContent = snapshot.match_id;
+    $("#matchDecks").textContent = state.matchLabels.length === 2
+      ? `${state.matchLabels[0]} vs ${state.matchLabels[1]}`
+      : "";
+    $("#turnNum").textContent = String(view.turn ?? "—").padStart(2, "0");
+    $("#phaseLabel").textContent = PHASE[view.phase] || view.phase || "";
+
+    // seat switch
+    $("#seatTabs").innerHTML = [0, 1].map((seat) => `
+      <button data-seat="${seat}" role="tab" aria-selected="${seat === state.seat}"
+        class="${seat === state.seat ? "active" : ""} ${seat === acting ? "acting" : ""}">
+        <b>P${seat}</b><small>${seat === 0 ? "先手" : "后手"}</small><span class="act-dot"></span>
+      </button>`).join("");
+
+    // zones: opponent is the other seat
+    const oppSeat = 1 - state.seat;
+    $("#oppZone").dataset.seat = String(oppSeat);
+    $("#ownZone").dataset.seat = String(state.seat);
+    $("#oppZone").dataset.acting = acting === oppSeat ? "1" : "0";
+    $("#ownZone").dataset.acting = acting === state.seat ? "1" : "0";
+    $("#oppZone").innerHTML = zoneHtml(view, false);
+    $("#ownZone").innerHTML = zoneHtml(view, true);
+    $("#handTray").innerHTML = handHtml(view);
+
+    // center emblem
+    const emblem = $("#turnEmblem");
+    emblem.classList.toggle("acting-p0", acting === 0);
+    emblem.classList.toggle("acting-p1", acting === 1);
+    $("#emblemTurn").textContent = `T${String(view.turn ?? 0).padStart(2, "0")}`;
+    const winnerSeat = winnerSeatOf(snapshot.result?.winner ?? view.winner);
+    $("#emblemWho").textContent = snapshot.is_over
+      ? (WINNER[winnerSeat] || "对局结束")
+      : acting == null ? "结算中" : `P${acting} ${acting === state.seat ? "· 你" : "· 对手"}行动`;
+    $("#emblemSub").textContent = PHASE[view.phase] || "";
+
+    // stadium
+    const stadium = view.stadium_def
+      ? `<button type="button" data-card="${view.stadium_def}"><span class="stadiumicon"></span>竞技场 <b>${esc(cardName(view.stadium_def))}</b></button>`
+      : `<span>竞技场 <b>空</b></span>`;
+    $("#stadiumLine").innerHTML = stadium;
+
+    // prompt
+    const promptCard = $("#promptCard");
+    promptCard.classList.remove("wait", "over");
+    if (snapshot.is_over) {
+      promptCard.classList.add("over");
+      promptCard.innerHTML = `<div class="prompt-eyebrow"><span class="pipdot"></span>对局结束</div>
+        <h2>${esc(WINNER[winnerSeat] || "对局结束")}</h2>
+        <p class="sub">共 ${entriesCount(snapshot)} 条战报。重新开局会清空当前对局。</p>
+        <button class="btn sm switchbtn" id="promptNewGame">再来一局</button>`;
+    } else if (mine) {
+      const pk = Number(snapshot.prompt?.pending_kind || 0);
+      const kind = pk ? (PENDING[pk] || snapshot.pending?.kind || "选择动作") : "你的回合";
+      promptCard.innerHTML = `<div class="prompt-eyebrow"><span class="pipdot"></span>P${state.seat} · 该你行动</div>
+        <h2>${esc(kind)}</h2>
+        <p class="sub">${pk
+          ? "在下面选择一项，或点手牌只看这张卡能做什么。"
+          : "打出卡牌、贴能、进化、攻击，或者结束回合。"}</p>`;
+    } else {
+      promptCard.classList.add("wait");
+      promptCard.innerHTML = `<div class="prompt-eyebrow"><span class="pipdot" style="background:var(--faint)"></span>等待中</div>
+        <h2>${acting == null ? "引擎结算中…" : `等待 P${acting} 行动`}</h2>
+        <p class="sub">${acting == null ? "稍候片刻。" : `现在查看的是 P${state.seat} 的视角。`}</p>
+        ${acting != null && acting !== state.seat ? `<button class="btn sm switchbtn" data-switch="${acting}">切到 P${acting} 视角</button>` : ""}`;
+    }
+
+    renderActions(snapshot);
+    renderLog(snapshot);
+    bindPromptButtons();
+  }
+
+  function entriesCount(snapshot) {
+    return Array.isArray(snapshot.log) ? snapshot.log.length : (snapshot.view.events || []).length;
+  }
+
+  function bindPromptButtons() {
+    const sw = $("#promptCard [data-switch]");
+    if (sw) sw.addEventListener("click", () => switchSeat(Number(sw.dataset.switch)));
+    const ng = $("#promptNewGame");
+    if (ng) ng.addEventListener("click", newGame);
+  }
+
+  function applySnapshot(snapshot) {
+    state.snapshot = snapshot;
+    state.matchId = snapshot.match_id;
+    // Drop a hand filter that no longer points at a card.
+    const hand = snapshot.view?.my_hand || [];
+    if (state.selectedHand != null &&
+        (state.selectedHand >= hand.length || Number(hand[state.selectedHand]) !== Number(state.selectedCard))) {
+      state.selectedHand = null;
+      state.selectedCard = null;
+    }
+    render();
+  }
+
+  async function refresh() {
+    if (!state.matchId) return;
+    const snapshot = await api(`/api/v1/matches/${state.matchId}/view?seat=${state.seat}`);
+    applySnapshot(snapshot);
+  }
+
+  // ---------------------------------------------------------------- interaction
+  async function act(index) {
+    if (state.busy || !state.snapshot || state.snapshot.is_over) return;
+    const snapshot = state.snapshot;
+    if (snapshot.view.acting_player !== state.seat) {
+      toast(`现在是 P${snapshot.view.acting_player} 的回合。`);
+      return;
+    }
+    state.busy = true;
+    state.retrySeq = null;
+    $$("#actions button, #actionFoot button").forEach((b) => { b.disabled = true; });
+    try {
+      const response = await api(`/api/v1/matches/${state.matchId}/actions`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ seat: state.seat, action: index }),
+      });
+      const next = response.view?.acting_player;
+      if (next != null && next !== state.seat) {
+        state.seat = next;
+        state.selectedHand = null;
+        state.selectedCard = null;
+      }
+      // The action response can be a pre-resolution snapshot; always re-read.
+      await refresh();
+    } catch (error) {
+      toast(error.message);
+      await refresh().catch(() => {});
+    } finally {
+      state.busy = false;
+    }
+  }
+
+  async function switchSeat(seat) {
+    if (seat === state.seat || state.busy) return;
+    state.seat = seat;
+    state.selectedHand = null;
+    state.selectedCard = null;
+    try {
+      await refresh();
+    } catch (error) {
+      toast(error.message);
+    }
+  }
+
+  function selectHand(index) {
+    if (state.selectedHand === index) {
+      state.selectedHand = null;
+      state.selectedCard = null;
+    } else {
+      state.selectedHand = index;
+      state.selectedCard = state.snapshot?.view?.my_hand?.[index] ?? null;
+    }
+    // Update in place: re-rendering the fan would swallow the second click of a dblclick.
+    $$(".handcard").forEach((el) => {
+      el.classList.toggle("selected", Number(el.dataset.hand) === state.selectedHand);
+    });
+    if (state.snapshot) renderActions(state.snapshot);
+  }
+
+  function hintOn(el) {
+    hintOff();
+    const hand = el.dataset.hintHand;
+    if (hand != null) {
+      $(`.handcard[data-hand="${hand}"]`)?.classList.add("hint");
+    }
+    const owner = el.dataset.hintOwner;
+    const slot = el.dataset.hintSlot;
+    if (owner != null && slot != null) {
+      $(`#oppZone .poke[data-owner="${owner}"][data-slot="${slot}"], #ownZone .poke[data-owner="${owner}"][data-slot="${slot}"]`)?.classList.add("hint");
+    }
+  }
+  function hintOff() {
+    $$(".hint").forEach((el) => el.classList.remove("hint"));
+  }
+
+  function newGame() {
+    state.matchId = null;
+    state.snapshot = null;
+    state.matchLabels = [];
+    state.selectedHand = null;
+    state.selectedCard = null;
+    $("#game").classList.add("hidden");
+    $("#setup").classList.remove("hidden");
+    setupMessage("");
+  }
+
+  // ---------------------------------------------------------------- modals
+  function openCard(id) {
+    const c = card(id);
+    if (!c) return;
+    const modal = $("#cardModal");
+    const src = imageSrc(id, "high");
+    $("#modalArt").innerHTML = `<div class="bigart ${src ? "" : "noimg"}" id="modalArtBox">
+      ${src ? `<img src="${esc(src)}" alt="${esc(c.name)}" style="width:100%;height:100%;object-fit:cover;border-radius:10px" onerror="this.parentElement.classList.add('noimg');this.remove()">` : ""}
+      <span class="artfail">这张卡没有可用的卡图</span>
+    </div>`;
+
+    const kind = CARD_KIND[c.kind] || "卡牌";
+    const sub = c.kind === 1
+      ? (TRAINER_KIND[c.trainer_kind] || "训练家")
+      : c.kind === 0
+        ? [STAGE[c.stage] || "", `${energyInfo(c.energy_type).name}属性`].filter(Boolean).join(" · ")
+        : `${energyInfo(c.energy_type).name}能量`;
+    const typeTag = c.kind === 0 || c.kind === 2
+      ? `<span class="tag type" style="--tc:${energyInfo(c.energy_type).color}">${esc(kind)}</span>`
+      : `<span class="tag">${esc(kind)}</span>`;
+    const stats = [];
+    if (c.hp) stats.push(["HP", c.hp]);
+    if (c.kind === 0) {
+      stats.push(["阶段", STAGE[c.stage] || "—"]);
+      stats.push(["弱点", c.weakness != null ? energyInfo(c.weakness).name : "—"]);
+      stats.push(["抗性", c.resistance != null ? energyInfo(c.resistance).name : "—"]);
+      stats.push(["撤退", c.retreat_cost ?? "—"]);
+      stats.push(["奖赏", c.prize_value ?? "—"]);
+      if (c.evolves_from) stats.push(["进化自", c.evolves_from]);
+    }
+    const attacks = (c.attacks || []).map((atk) => `
+      <div class="atk">
+        <div class="cost">${(atk.cost || []).map((t) => pipHtml(t)).join("")}</div>
+        <div class="top"><span class="nm">${esc(atk.name)}</span><span class="dmg">${Number(atk.damage || 0) || ""}</span></div>
+        ${atk.extra && atk.extra !== "None" ? `<div class="txt">${esc(atk.extra)}</div>` : ""}
+      </div>`).join("");
+
     $("#modalInfo").innerHTML = `
-      <h3>${escapeHtml(card.name)}</h3>
-      <p class="muted">${escapeHtml(kind)}${card.hp ? ` · HP ${card.hp}` : ""}${card.stage ? ` · 阶段 ${card.stage}` : ""}</p>
-      ${attacks ? `<div class="zone-title" style="margin-top:12px">招式</div><ul class="modal-attacks">${attacks}</ul>` : ""}`;
+      <h3>${esc(c.name)}</h3>
+      <div class="subline">${typeTag}${c.hp ? `<span class="tag">HP ${c.hp}</span>` : ""}</div>
+      <div class="infogrid">${stats.map(([k, v]) => `<div><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+      ${attacks ? `<div class="sectitle">招式</div><div class="atklist">${attacks}</div>` : ""}
+      <p class="modalnote" style="margin:14px 0 0">${esc(sub)}${c.image_source ? "" : " · 无公开卡图"}</p>`;
     modal.classList.remove("hidden");
+    $("#cardSheet .close").focus();
   }
 
-  function closeCard() {
+  function closeModals() {
     $("#cardModal").classList.add("hidden");
+    $("#zoneModal").classList.add("hidden");
   }
 
+  function openZone(seat, zone) {
+    const snapshot = state.snapshot;
+    if (!snapshot) return;
+    const view = snapshot.view;
+    const prefix = seat === state.seat ? "my" : "opp";
+    const labels = { discard: "弃牌堆", lost: "迷失区", prizes: "奖赏卡" };
+    let cards = [];
+    if (zone === "discard") cards = view[`${prefix}_discard`] || [];
+    if (zone === "lost") cards = view[`${prefix}_lost_zone`] || [];
+    if (zone === "prizes") cards = (view[`${prefix}_face_up_prizes`] || []).filter(Boolean);
+    const owner = seat === state.seat ? "你" : "对手";
+    $("#zoneInfo").innerHTML = `
+      <h3 style="margin:0 40px 4px 0">P${seat} · ${owner}的${labels[zone] || zone}</h3>
+      <p class="modalnote" style="margin:0 0 14px">${cards.length} 张${zone === "prizes" ? "（只显示已翻开的奖赏卡）" : ""}</p>
+      <div class="zonegrid">${cards.length
+        ? cards.map((id) => `<button type="button" class="poke ${imageSrc(id) ? "" : "noimg"}" data-card="${id}" style="--type:${typeColor(id)}">
+            <span class="artwrap">${artHtml(id)}</span>
+            <span class="plate"><span class="pname">${esc(cardName(id))}</span></span>
+          </button>`).join("")
+        : `<p class="modalnote" style="margin:0">这个区域还没有卡牌。</p>`}</div>`;
+    $("#zoneModal").classList.remove("hidden");
+    $("#zoneSheet .close").focus();
+  }
+
+  // ---------------------------------------------------------------- events
   function bindGame() {
     document.addEventListener("click", (event) => {
-      const tile = event.target.closest("[data-card]");
-      if (tile) {
-        openCard(Number(tile.dataset.card));
+      const close = event.target.closest("[data-close]");
+      if (close) { closeModals(); return; }
+
+      const seatTab = event.target.closest("#seatTabs [data-seat]");
+      if (seatTab) { switchSeat(Number(seatTab.dataset.seat)); return; }
+
+      const action = event.target.closest("[data-action]");
+      if (action && !action.disabled) { act(Number(action.dataset.action)); return; }
+
+      const handCard = event.target.closest("[data-hand-index]");
+      if (handCard && $("#cardModal").classList.contains("hidden")) {
+        selectHand(Number(handCard.dataset.handIndex));
         return;
       }
-      if (event.target.closest("[data-close]")) closeCard();
+      const cardNode = event.target.closest("[data-card]");
+      if (cardNode) {
+        const id = Number(cardNode.dataset.card);
+        if ($("#zoneModal").classList.contains("hidden")) openCard(id);
+        else { closeModals(); openCard(id); }
+        return;
+      }
+      const prize = event.target.closest(".prizechip");
+      if (prize) { /* handled by zone buttons below */ }
+      const zoneBtn = event.target.closest("[data-zone]");
+      if (zoneBtn) { openZone(Number(zoneBtn.dataset.seat), zoneBtn.dataset.zone); return; }
+      if (event.target.closest("#resetFilter")) {
+        state.selectedHand = null;
+        state.selectedCard = null;
+        $("#handTray").innerHTML = handHtml(state.snapshot.view);
+        renderActions(state.snapshot);
+        return;
+      }
+      if (event.target.closest("[data-reload]")) {
+        refresh().catch((e) => toast(e.message));
+        return;
+      }
     });
+
+    // Double click a hand card opens its detail instead of filtering.
+    document.addEventListener("dblclick", (event) => {
+      const handCard = event.target.closest("[data-hand-index]");
+      if (handCard) {
+        event.preventDefault();
+        selectHand(Number(handCard.dataset.handIndex));
+        openCard(Number(handCard.dataset.card));
+      }
+    });
+
+    document.addEventListener("mouseover", (event) => {
+      const el = event.target.closest("[data-hint-hand], [data-hint-owner]");
+      if (el) hintOn(el);
+    });
+    document.addEventListener("mouseout", (event) => {
+      const el = event.target.closest("[data-hint-hand], [data-hint-owner]");
+      if (el && !el.contains(event.relatedTarget)) hintOff();
+    });
+
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeCard();
+      if (event.key === "Escape") { closeModals(); hintOff(); }
+      if (event.key === "r" && !event.metaKey && !event.ctrlKey && !event.altKey) {
+        if ($("#game").classList.contains("hidden")) return;
+        refresh().catch((e) => toast(e.message));
+      }
     });
-    $("#seatTabs").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-seat]");
-      if (button) switchSeat(Number(button.dataset.seat));
+
+    $("#log").addEventListener("scroll", () => {
+      syncLogJump();
     });
-    $("#actions").addEventListener("click", (event) => {
-      const button = event.target.closest("[data-action]");
-      if (button) act(Number(button.dataset.action));
+    $("#logJump").addEventListener("click", () => {
+      const list = $("#log");
+      list.scrollTop = list.scrollHeight;
+      state.logScroll = true;
+      $("#logJump").classList.add("hidden");
     });
+
+    $("#refreshBtn").addEventListener("click", () => refresh().catch((e) => toast(e.message)));
+    $("#newGameBtn").addEventListener("click", newGame);
   }
 
+  // ---------------------------------------------------------------- boot
   async function boot() {
     bindSetup();
     bindGame();
@@ -790,25 +2104,45 @@
         api("/api/v1/decks"),
         api("/api/v1/version").catch(() => null),
       ]);
-      state.cards = new Map(cards.cards.map((card) => [Number(card.id), card]));
-      state.decks = Object.keys(decks.decks || {}).sort();
+      state.cards = new Map(cards.cards.map((c) => [Number(c.id), c]));
+      state.decks = decks.decks || {};
+      state.deckNames = Object.keys(state.decks).sort((a, b) => a.localeCompare(b));
       state.version = version;
       $("#versionLine").textContent =
         `ct-arena ${version?.ct_arena || "?"} · ct_engine ${version?.ct_engine || "?"} · ${state.cards.size} 张卡`;
-      $$(".deck-card").forEach((card) => {
-        const select = card.querySelector(".builtin");
-        select.innerHTML = state.decks.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join("");
+      $("#setupEngine").classList.add("live");
+      $("#setupEngineText").textContent = `引擎就绪 · ${state.cards.size} 张卡`;
+      $$(".deckbox").forEach((box) => {
+        const select = $(".builtin", box);
+        const current = select.value;
+        select.innerHTML = state.deckNames.map((name) =>
+          `<option value="${esc(name)}">${esc(name)}</option>`).join("");
+        if (current && state.deckNames.includes(current)) select.value = current;
+        $("[data-deckcount]", box).textContent = `${deckSize(select.value)} 张`;
+        deckStatus(box, `内置 · ${select.value}`, "", 100);
       });
-      const p0 = $$(".deck-card")[0].querySelector(".builtin");
-      const p1 = $$(".deck-card")[1].querySelector(".builtin");
-      if (state.decks.includes("fire")) p0.value = "fire";
-      if (state.decks.includes("water_grass")) p1.value = "water_grass";
-      if (p0.value === p1.value && state.decks.length > 1) {
-        p1.value = state.decks.find((d) => d !== p0.value);
+      const p0 = $$(".deckbox")[0].querySelector(".builtin");
+      const p1 = $$(".deckbox")[1].querySelector(".builtin");
+      const pick = (preferred) => state.deckNames.find((d) => d === preferred)
+        || state.deckNames.find((d) => d.toLowerCase() === preferred.toLowerCase());
+      const chosen0 = pick("Charizard/Pidgeot") || pick("fire");
+      const chosen1 = [pick("Gardevoir"), pick("Dragapult"), pick("water_grass")]
+        .find((d) => d && d !== chosen0);
+      if (chosen0) p0.value = chosen0;
+      if (chosen1) p1.value = chosen1;
+      if (p0.value === p1.value && state.deckNames.length > 1) {
+        p1.value = state.deckNames.find((d) => d !== p0.value);
       }
+      $$(".deckbox").forEach((box) => {
+        const name = $(".builtin", box).value;
+        $("[data-deckcount]", box).textContent = `${deckSize(name)} 张`;
+        deckStatus(box, `内置 · ${name}`, "", 100);
+      });
     } catch (error) {
-      setupMessage(`初始化失败: ${error.message}。请确认 ct_engine 已安装且服务已启动。`, "error");
+      setupMessage(`初始化失败：${error.message}。请确认 ct_engine 已安装且服务已启动。`, "error");
       $("#versionLine").textContent = "engine unavailable";
+      $("#setupEngine").classList.remove("live");
+      $("#setupEngineText").textContent = "引擎未就绪";
     }
   }
 

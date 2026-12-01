@@ -48,6 +48,7 @@ seat. The omniscient view is only reachable through an opt-in route that is disa
 | --- | --- |
 | `server/ct_arena/` | FastAPI app, Socket.IO server, rooms/matches, agents, Twinleaf adapter |
 | `server/ct_arena/static/hotseat.html` | Self-contained local hotseat UI served at `/play` |
+| `server/ct_arena/static/fonts/` | Bundled Barlow Condensed display webfont (OFL 1.1) |
 | `server/tests/` | Unit + contract tests (engine-free by default, real-engine smoke is opt-in) |
 | `contracts/ct-ui/1/` | Draft JSON Schema for the UI protocol + golden fixtures |
 | `web/` | Twinleaf fork placeholder (README + attribution; no `node_modules` vendored) |
@@ -93,11 +94,16 @@ Open **http://127.0.0.1:8000/play**.
 2. Set a seed and click “开始对局”.
 3. The page follows the acting seat. Click any action button to submit it; the next seat's
    view loads automatically. Use the `P0` / `P1` tabs to inspect either side.
-4. Click a card to open its full art and metadata.
-5. “刷新” re-fetches the current view; “新对局” returns to deck setup.
+4. Hand cards double as filters: click one to show only its actions, click again (or the
+   “取消筛选” chip) to clear. Double-click a hand card for its full art and metadata;
+   board cards open on a single click.
+5. “新对局” returns to deck setup. The battle log on the right keeps the turn history and
+   has its own “回到最新” jump when you scroll back.
 
-The page is a single static HTML file with no build step. Card art is **proxied by the
-arena** (`/api/v1/card-images/<card_id>`): the server fetches it from the public TCGdex CDN
+The page is a single static HTML file with no build step; the only other asset is the
+bundled display webfont (Barlow Condensed, SIL OFL 1.1 — see
+`server/ct_arena/static/fonts/OFL.txt`), served from `/static/fonts/`. Card art is **proxied
+by the arena** (`/api/v1/card-images/<card_id>`): the server fetches it from the public TCGdex CDN
 once, caches it under `~/.cache/ct-arena/card-images` (override with
 `CT_ARENA_IMAGE_CACHE`), and serves it same-origin. Browsers therefore never need direct
 access to `assets.tcgdex.net`, which matters on networks that block or throttle it. 13
