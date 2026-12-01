@@ -12,7 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-ARG CT_ENGINE_SPEC=ct-engine==0.2.0
+ARG CT_ENGINE_SPEC=ct-engine==0.2.1
 RUN pip install --no-cache-dir "$CT_ENGINE_SPEC"
 
 COPY pyproject.toml README.md LICENSE ./

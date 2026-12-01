@@ -5,7 +5,7 @@ services:
       dockerfile: deploy/Dockerfile
       args:
         # Not on PyPI yet: point this at a wheel URL/release asset the builder can reach.
-        CT_ENGINE_SPEC: ${CT_ENGINE_SPEC:-ct-engine==0.2.0}
+        CT_ENGINE_SPEC: ${CT_ENGINE_SPEC:-ct-engine==0.2.1}
     image: ct-arena:dev
     environment:
       CT_ARENA_HOST: 0.0.0.0

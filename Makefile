@@ -9,7 +9,7 @@ install:
 
 # Helper for local checkouts: build/install the engine wheel from a sibling repo.
 install-engine:
-	$(PYTHON) -m pip install --index-url https://pypi.org/simple "ct-engine==0.2.0"
+	$(PYTHON) -m pip install --index-url https://pypi.org/simple "ct-engine==0.2.1"
 
 lint:
 	ruff check .
