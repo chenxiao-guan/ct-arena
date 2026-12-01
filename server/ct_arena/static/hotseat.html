@@ -98,6 +98,7 @@
     background: var(--gold); border-color: var(--gold); color: #171005; font-weight: 700;
   }
   .btn.primary:hover:not(:disabled) { background: #f7c665; border-color: #f7c665; }
+  .btn.primary:disabled { opacity: .4; filter: saturate(.55); }
   .btn.ghost { background: transparent; color: var(--muted); }
   .btn.ghost:hover:not(:disabled) { color: var(--text); background: rgba(255, 255, 255, .03); }
   .btn.sm { padding: 5px 10px; font-size: 12px; }
@@ -671,8 +672,6 @@
   .bigart .artloading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); font-size: 12px; }
   .bigart.noimg .artloading, .bigart.loaded .artloading { display: none; }
   .sheet h3 { margin: 0 34px 4px 0; font-size: 21px; line-height: 1.2; font-weight: 650; }
-  #zoneSheet { grid-template-columns: minmax(300px, 620px); }
-  #zoneInfo { grid-column: auto; }
   .sheet .subline { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
   .modalhint {
     margin: -6px 0 12px; padding: 7px 10px; font-size: 11.5px; color: var(--gold);
@@ -700,9 +699,106 @@
   .atk .cost { display: flex; gap: 2px; margin-bottom: 4px; }
   .atk .txt { color: var(--muted); font-size: 11px; margin-top: 3px; line-height: 1.45; }
   .sectitle { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin: 14px 0 7px; }
-  .zonegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; }
-  .zonegrid .poke { width: 100%; }
-  .zonegrid .pname { font-size: 10px; }
+  /* ---------- card picker carousel ---------- */
+  .picker-shell {
+    position: relative; width: min(1080px, 94vw); max-height: 88vh;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: linear-gradient(180deg, #101b26, #080f17);
+    border: 1px solid var(--edge); border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .65);
+  }
+  .picker-head {
+    display: flex; gap: 16px; align-items: flex-start;
+    padding: 18px 20px 14px; border-bottom: 1px solid var(--edge-soft); flex: 0 0 auto;
+  }
+  .picker-heading { min-width: 0; flex: 1; }
+  .picker-eyebrow { font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+  .picker-head h2 { margin: 4px 0 0; font-size: 23px; line-height: 1.15; letter-spacing: .01em; font-weight: 650; }
+  .picker-sub { margin: 4px 0 0; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .picker-tools { display: flex; gap: 8px; align-items: center; flex: 0 0 auto; }
+  .picker-filter { display: flex; gap: 2px; padding: 3px; border-radius: 9px; border: 1px solid var(--edge-soft); background: #060c13; }
+  .picker-filter button {
+    border: 0; background: transparent; color: var(--muted); font-size: 11px;
+    padding: 5px 9px; border-radius: 6px; cursor: pointer; white-space: nowrap;
+  }
+  .picker-filter button.active { background: var(--panel-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+  .picker-filter button:hover { color: var(--text); }
+  .picker-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; padding: 6px 0; }
+  .car-track {
+    display: flex; align-items: flex-start; gap: 14px; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x proximity; scroll-behavior: smooth;
+    padding: 16px 58px 18px; width: 100%;
+  }
+  .car-track.centered { justify-content: center; }
+  .car-track::-webkit-scrollbar { height: 8px; }
+  .car-track::-webkit-scrollbar-thumb { background: #1d2e3d; border-radius: 8px; }
+  .car-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+    width: 38px; height: 56px; display: grid; place-items: center; padding: 0;
+    border: 1px solid var(--edge); border-radius: 10px; background: rgba(8, 14, 20, .9);
+    color: var(--muted); font-size: 26px; line-height: 1; cursor: pointer;
+  }
+  .car-arrow:hover:not(:disabled) { color: var(--text); border-color: var(--faint); }
+  .car-arrow:disabled { opacity: .25; cursor: default; }
+  .car-arrow.prev { left: 10px; }
+  .car-arrow.next { right: 10px; }
+  .pick-card {
+    position: relative; width: 132px; flex: 0 0 132px; scroll-snap-align: center;
+    display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent;
+    text-align: left; color: var(--text); cursor: pointer;
+  }
+  .pick-card .artwrap { width: 100%; }
+  .pick-card .plate { display: flex; gap: 4px; align-items: baseline; }
+  .pick-card .pname { font-size: 11px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pick-card .pmeta { font-size: 9px; color: var(--faint); white-space: nowrap; }
+  .pick-card:hover .artwrap { transform: translateY(-3px); border-color: var(--gold); }
+  .pick-card.selected .artwrap { border-color: var(--win); box-shadow: 0 0 0 2px rgba(99, 217, 154, .4), 0 12px 26px rgba(0, 0, 0, .5); }
+  .pick-card.locked { opacity: .34; cursor: not-allowed; }
+  .pick-card.locked:hover .artwrap { transform: none; border-color: var(--edge); }
+  .pick-check {
+    position: absolute; right: 6px; top: 6px; z-index: 4; width: 22px; height: 22px;
+    display: none; place-items: center; border-radius: 50%; background: var(--win); color: #04120a;
+    font-size: 13px; font-weight: 800; box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+  }
+  .pick-card.selected .pick-check { display: grid; }
+  .pick-lock {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4;
+    display: none; padding: 4px 8px; border-radius: 999px; background: rgba(5, 10, 15, .88);
+    border: 1px solid var(--edge); color: var(--muted); font-size: 10px; white-space: nowrap;
+  }
+  .pick-card.locked .pick-lock { display: block; }
+  .pick-legal {
+    position: absolute; left: 6px; bottom: 6px; z-index: 4; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--win); box-shadow: 0 0 6px rgba(99, 217, 154, .7);
+  }
+  .pick-card.locked .pick-legal { display: none; }
+  .picker-foot {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    padding: 12px 20px 16px; border-top: 1px solid var(--edge-soft); background: rgba(6, 12, 18, .6);
+  }
+  .picker-count { color: var(--faint); font-size: 11px; white-space: nowrap; }
+  .selchips { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+  .selchip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px 2px 6px;
+    border-radius: 6px; border: 1px solid var(--edge); background: var(--panel);
+    color: var(--text); font-size: 11px;
+  }
+  .selchip img { width: 16px; height: 22px; object-fit: cover; border-radius: 2px; }
+  .selchip button { border: 0; background: transparent; color: var(--faint); cursor: pointer; font-size: 13px; padding: 0 2px; }
+  .selchip button:hover { color: var(--danger); }
+  .picker-actions { display: flex; gap: 8px; margin-left: auto; }
+  .picker-hint { color: var(--faint); font-size: 10.5px; }
+  .picker-empty { display: grid; place-items: center; width: 100%; color: var(--faint); font-size: 13px; padding: 40px 0; }
+  .picker-pill {
+    position: fixed; right: 18px; bottom: 18px; z-index: 45; display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(240, 184, 75, .5);
+    background: #171207; color: var(--gold); font-size: 12px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+  }
+  .picker-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 4px rgba(240, 184, 75, .14); }
+  .picker-pill b { font-weight: 700; }
+  .picker-pill:hover { background: #221a09; border-color: var(--gold); }
+  .picker .backdrop { background: rgba(2, 5, 9, .74); backdrop-filter: blur(3px); }
   .modalnote { color: var(--faint); font-size: 12px; }
 
   #toast {
@@ -777,8 +873,21 @@
     .handtray { padding: 2px 10px 8px; }
     .fan { overflow-x: auto; justify-content: flex-start; }
     .sheet { grid-template-columns: 1fr; padding: 16px; gap: 14px; }
-    #zoneSheet { grid-template-columns: minmax(0, 1fr); }
     .sheet .bigart { max-width: 240px; margin: 0 auto; }
+    .picker { padding: 8px; }
+    .picker-shell { width: 100%; max-height: 93vh; border-radius: 14px; }
+    .picker-head { padding: 14px 12px 10px; gap: 8px; }
+    .picker-head h2 { font-size: 19px; }
+    .picker-tools { gap: 4px; }
+    .picker-filter button { padding: 4px 7px; font-size: 10px; }
+    .car-track { padding: 12px 36px 14px; gap: 10px; }
+    .pick-card { width: 104px; flex-basis: 104px; }
+    .car-arrow { width: 28px; height: 44px; font-size: 20px; }
+    .car-arrow.prev { left: 4px; }
+    .car-arrow.next { right: 4px; }
+    .picker-foot { padding: 10px 12px 12px; }
+    .picker-hint { display: none; }
+    .picker-pill { left: 50%; right: auto; transform: translateX(-50%); }
     .midline { padding: 0 10px; gap: 8px; }
     .stadiumline b { max-width: 86px; }
     .stadiumline span { display: none; }
@@ -939,14 +1048,33 @@
   </div>
 </div>
 
-<!-- zone list -->
-<div id="zoneModal" class="modal hidden">
-  <div class="backdrop" data-close></div>
-  <div class="sheet" role="dialog" aria-modal="true" aria-label="区域卡牌" id="zoneSheet">
-    <button class="close" type="button" data-close aria-label="关闭">×</button>
-    <div id="zoneInfo" style="grid-column: 1 / -1"></div>
-  </div>
+<!-- card picker: deck/discard searches and zone viewing -->
+<div id="pickerModal" class="modal picker hidden">
+  <div class="backdrop" data-picker-min></div>
+  <section class="picker-shell" role="dialog" aria-modal="true" aria-label="选择卡牌">
+    <header class="picker-head">
+      <div class="picker-heading">
+        <div class="picker-eyebrow" id="pickerEyebrow">检索</div>
+        <h2 id="pickerTitle">从牌库选择</h2>
+        <p class="picker-sub" id="pickerSub"></p>
+      </div>
+      <div class="picker-tools">
+        <div class="picker-filter" id="pickerFilter"></div>
+        <button class="btn sm ghost" type="button" data-picker-min title="收起；牌桌仍可查看">收起</button>
+        <button class="iconbtn picker-close" type="button" data-picker-close title="关闭" aria-label="关闭">×</button>
+      </div>
+    </header>
+    <div class="picker-body">
+      <button class="car-arrow prev" type="button" data-picker-arrow="-1" aria-label="向左">‹</button>
+      <div class="car-track" id="pickerTrack"></div>
+      <button class="car-arrow next" type="button" data-picker-arrow="1" aria-label="向右">›</button>
+    </div>
+    <footer class="picker-foot" id="pickerFoot"></footer>
+  </section>
 </div>
+<button class="picker-pill hidden" id="pickerPill" type="button">
+  <span class="dot"></span><span>检索中</span><b id="pickerPillText">继续选择</b>
+</button>
 
 <div id="toast" role="alert"></div>
 
@@ -968,6 +1096,12 @@
     selectedCard: null,   // card def
     logScroll: true,
     retrySeq: null,
+    picker: {
+      open: false, minimized: false, mode: null, token: null, kind: 0,
+      title: "", eyebrow: "", subtitle: "", scope: "",
+      cards: [], legalCount: 0, total: 0, canShowAll: false, showAll: false,
+      selected: [], seat: null, zone: null,
+    },
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -1004,6 +1138,17 @@
     22: "选择狙击目标", 23: "弃掉撤退能量", 24: "后备区超限弃牌", 25: "拿取奖赏卡",
     26: "选择新的出战宝可梦", 27: "结算中", 28: "结束回合中",
   };
+
+  // Prompts that can be rendered as the card carousel. `source` picks the array
+  // the actions index into.
+  const PICKER_KINDS = {
+    4: { source: "hand", title: "弃掉手牌", eyebrow: "手牌" },
+    11: { source: "deck", title: "从牌库选择", eyebrow: "牌库检索" },
+    12: { source: "discard", title: "从弃牌堆选择", eyebrow: "弃牌堆检索" },
+    13: { source: "deck", title: "查看牌库顶", eyebrow: "牌库顶" },
+    14: { source: "deck", title: "从牌库顶选择", eyebrow: "牌库顶检索" },
+  };
+
 
   const KIND_LABEL = {
     play_hand_on_slot: "出牌", attack: "招式", retreat_to_bench: "撤退",
@@ -1659,8 +1804,9 @@
     const end = actions.find((a) => a.kind === "end_or_done");
     if (!end) return "";
     const setup = state.snapshot?.view?.phase === "Setup";
+    const picking = !!pickerPrompt(state.snapshot);
     return `<button class="endbtn" data-action="${Number(end.index)}">
-        <span>${setup ? "完成开局选择" : "结束回合"}</span>
+        <span>${setup ? "完成开局选择" : picking ? "完成选择" : "结束回合"}</span>
         <small>${esc(end.label || "Done")}</small>
       </button>`;
   }
@@ -1883,6 +2029,7 @@
     renderActions(snapshot);
     renderLog(snapshot);
     bindPromptButtons();
+    syncPicker(snapshot);
   }
 
   function entriesCount(snapshot) {
@@ -1951,6 +2098,7 @@
 
   async function switchSeat(seat) {
     if (seat === state.seat || state.busy) return;
+    if (state.picker.mode === "view") closePicker();
     state.seat = seat;
     state.selectedHand = null;
     state.selectedCard = null;
@@ -1993,6 +2141,7 @@
   }
 
   function newGame() {
+    closePicker();
     state.matchId = null;
     state.snapshot = null;
     state.matchLabels = [];
@@ -2061,36 +2210,440 @@
 
   function closeModals() {
     $("#cardModal").classList.add("hidden");
-    $("#zoneModal").classList.add("hidden");
   }
 
-  function openZone(seat, zone) {
-    const snapshot = state.snapshot;
-    if (!snapshot) return;
+  // ---------------------------------------------------------------- card picker
+  function pickerPrompt(snapshot) {
+    if (!snapshot || snapshot.is_over) return null;
+    const kind = Number(snapshot.prompt?.pending_kind || snapshot.view?.pending_kind || 0);
+    const info = PICKER_KINDS[kind];
+    if (!info) return null;
+    if (snapshot.view?.acting_player !== state.seat) return null;
+    return { kind, ...info };
+  }
+
+  function pickerSource(view, info) {
+    if (info.source === "hand") {
+      return { cards: view.my_hand || [], field: "hand_index", label: "手牌" };
+    }
+    if (info.source === "discard") {
+      return { cards: view.my_discard || [], field: "discard_index", label: "弃牌堆" };
+    }
+    const deck = Array.isArray(view.my_search_visible_deck)
+      ? view.my_search_visible_deck
+      : (view.my_known_deck_top || []);
+    return { cards: deck || [], field: "deck_index", label: info.kind === 13 ? "牌库顶" : "牌库" };
+  }
+
+  function pickerActions() {
+    return currentActions().filter((a) => a.card_def != null && (
+      a.kind === "select_deck" || a.kind === "select_discard" ||
+      a.kind === "select_hand" || a.kind === "choose_card" || a.kind === "select_prize"));
+  }
+
+  function buildPickerData(snapshot, info) {
     const view = snapshot.view;
+    const { cards, field, label } = pickerSource(view, info);
+    const actions = pickerActions();
+    const used = new Set();
+    let out = cards.map((def, i) => {
+      const match = actions.find((a) => !used.has(a.index) && Number(a[field]) === i)
+        || actions.find((a) => !used.has(a.index) && Number(a.card_def) === Number(def));
+      if (match) used.add(match.index);
+      return { def: Number(def), idx: i, action: match || null };
+    });
+    if (!out.length && actions.length) {
+      out = actions.map((a) => {
+        used.add(a.index);
+        return { def: Number(a.card_def), idx: out.length, action: a };
+      });
+    }
+    for (const a of actions) {
+      if (used.has(a.index)) continue;
+      out.push({ def: Number(a.card_def), idx: 900000 + Number(a.index), action: a });
+    }
+    const legalCount = out.filter((c) => c.action).length;
+    return { cards: out, legalCount, total: cards.length, label, hasSource: cards.length > 0 };
+  }
+
+  function pickerScopeLabel(cards) {
+    const legal = cards.filter((c) => c.action).map((c) => card(c.def)).filter(Boolean);
+    if (!legal.length) return "";
+    const all = (fn) => legal.every(fn);
+    if (all((c) => c.kind === 0)) return all((c) => c.stage === 0) ? "基础宝可梦" : "宝可梦";
+    if (all((c) => c.kind === 1)) return "训练家";
+    if (all((c) => c.kind === 2)) return "能量";
+    return "符合条件的卡牌";
+  }
+
+  function pickerCardHtml(entry) {
+    const p = state.picker;
+    const c = card(entry.def);
+    const selectable = p.mode === "search" && !!entry.action;
+    const locked = p.mode === "search" && !entry.action;
+    const selected = selectable && p.selected.includes(entry.idx);
+    const meta = c && c.kind === 0
+      ? [STAGE[c.stage] || "", c.hp ? `HP ${c.hp}` : ""].filter(Boolean).join(" · ")
+      : c ? (c.kind === 1 ? (TRAINER_KIND[c.trainer_kind] || "训练家") : "能量") : "";
+    return `<button type="button" class="pick-card poke ${imageSrc(entry.def) ? "" : "noimg"} ${selectable ? "legal" : ""} ${locked ? "locked" : ""} ${selected ? "selected" : ""}"
+      data-pick="${entry.idx}" data-pick-legal="${selectable ? 1 : 0}"
+      style="--type:${typeColor(entry.def)}"
+      title="${esc(cardName(entry.def))}${locked ? " · 不可选" : ""}">
+      <span class="artwrap">${artHtml(entry.def)}${selectable ? '<span class="pick-legal"></span>' : ""}</span>
+      <span class="plate"><span class="pname">${esc(cardName(entry.def))}</span></span>
+      ${meta ? `<span class="pmeta">${esc(meta)}</span>` : ""}
+      <span class="pick-check">✓</span>
+      <span class="pick-lock">不可选</span>
+    </button>`;
+  }
+
+  function renderPicker() {
+    const p = state.picker;
+    const modal = $("#pickerModal");
+    if (!p.open) {
+      modal.classList.add("hidden");
+      updatePickerPill();
+      return;
+    }
+    modal.classList.remove("hidden");
+    $("#pickerEyebrow").textContent = p.mode === "search" ? `P${state.seat} · ${p.eyebrow}` : p.eyebrow;
+    $("#pickerTitle").textContent = p.title;
+    $("#pickerSub").textContent = p.subtitle;
+    $(".picker-close", modal).classList.toggle("hidden", p.mode === "search");
+
+    const filter = $("#pickerFilter");
+    if (p.mode === "search" && p.canShowAll) {
+      filter.innerHTML = `
+        <button type="button" data-picker-filter="legal" class="${p.showAll ? "" : "active"}">可选 ${p.legalCount}</button>
+        <button type="button" data-picker-filter="all" class="${p.showAll ? "active" : ""}">全部 ${p.total}</button>`;
+    } else {
+      filter.innerHTML = "";
+    }
+
+    const visible = p.showAll ? p.cards : p.cards.filter((c) => c.action);
+    const track = $("#pickerTrack");
+    track.classList.remove("centered");
+    track.innerHTML = visible.length
+      ? visible.map(pickerCardHtml).join("")
+      : `<div class="picker-empty">${p.mode === "view" ? "这个区域还没有卡牌。" : "当前没有可选的卡牌。"}</div>`;
+    renderPickerFoot();
+    requestAnimationFrame(() => {
+      track.classList.toggle("centered", track.scrollWidth <= track.clientWidth + 1);
+      updatePickerArrows();
+    });
+  }
+
+  function renderPickerFoot() {
+    const p = state.picker;
+    const foot = $("#pickerFoot");
+    if (p.mode === "view") {
+      foot.innerHTML = `
+        <span class="picker-count">共 ${p.total} 张</span>
+        <span class="picker-hint">← → 或拖动浏览</span>
+        <div class="picker-actions"><button class="btn sm" type="button" data-picker-close>关闭</button></div>`;
+      return;
+    }
+    const chips = p.selected.map((idx) => {
+      const entry = p.cards.find((c) => c.idx === idx);
+      if (!entry) return "";
+      return `<span class="selchip">${imageSrc(entry.def) ? `<img src="${esc(imageSrc(entry.def))}" alt="">` : ""}
+        ${esc(cardName(entry.def))}
+        <button type="button" data-picker-remove="${idx}" aria-label="移除">×</button></span>`;
+    }).join("");
+    const hasDone = currentActions().some((a) => a.kind === "end_or_done");
+    foot.innerHTML = `
+      <span class="picker-count">已选 ${p.selected.length} 张</span>
+      <div class="selchips">${chips || `<span class="picker-hint">点卡牌加入选择；支持多选，确认后按顺序提交。</span>`}</div>
+      <div class="picker-actions">
+        ${p.selected.length ? `<button class="btn sm ghost" type="button" data-picker-clear>清空</button>` : ""}
+        ${hasDone ? `<button class="btn sm ghost" type="button" data-picker-done>完成选择</button>` : ""}
+        <button class="btn sm primary" type="button" data-picker-confirm ${p.selected.length && !state.busy ? "" : "disabled"}>确认选择${p.selected.length ? ` (${p.selected.length})` : ""}</button>
+      </div>`;
+  }
+
+  function updatePickerArrows() {
+    const track = $("#pickerTrack");
+    if (!track) return;
+    const prev = $(".car-arrow.prev");
+    const next = $(".car-arrow.next");
+    if (!prev || !next) return;
+    prev.disabled = track.scrollLeft <= 2;
+    next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+  }
+
+  function updatePickerPill() {
+    const p = state.picker;
+    const pill = $("#pickerPill");
+    const show = p.mode === "search" && p.minimized;
+    pill.classList.toggle("hidden", !show);
+    if (show) {
+      $("#pickerPillText").textContent = p.selected.length
+        ? `已选 ${p.selected.length} 张 · 继续`
+        : `继续选择 · 可选 ${p.legalCount}`;
+    }
+  }
+
+  function openPicker() {
+    const p = state.picker;
+    if (!p.mode) return;
+    p.minimized = false;
+    p.open = true;
+    $("#pickerPill").classList.add("hidden");
+    renderPicker();
+    requestAnimationFrame(() => {
+      $("#pickerTrack .pick-card")?.focus();
+    });
+  }
+
+  function minimizePicker() {
+    const p = state.picker;
+    if (p.mode !== "search") {
+      closePicker();
+      return;
+    }
+    p.minimized = true;
+    p.open = false;
+    $("#pickerModal").classList.add("hidden");
+    updatePickerPill();
+    $("#pickerPill").focus();
+  }
+
+  function closePicker() {
+    const p = state.picker;
+    p.open = false;
+    p.minimized = false;
+    p.mode = null;
+    p.token = null;
+    p.cards = [];
+    p.selected = [];
+    p.showAll = false;
+    $("#pickerModal").classList.add("hidden");
+    $("#pickerPill").classList.add("hidden");
+  }
+
+  function togglePicker(idx) {
+    const p = state.picker;
+    if (p.mode !== "search" || state.busy) return;
+    const entry = p.cards.find((c) => c.idx === idx);
+    if (!entry || !entry.action) return;
+    const at = p.selected.indexOf(idx);
+    if (at >= 0) p.selected.splice(at, 1);
+    else p.selected.push(idx);
+    $(`#pickerTrack [data-pick="${idx}"]`)?.classList.toggle("selected");
+    renderPickerFoot();
+    updatePickerPill();
+  }
+
+  function openPickerView(seat, zone) {
+    if (!state.snapshot) return;
+    if (pickerPrompt(state.snapshot)) {
+      toast("先完成当前检索，再查看其他区域。");
+      if (!state.picker.open) openPicker();
+      return;
+    }
+    const view = state.snapshot.view;
     const prefix = seat === state.seat ? "my" : "opp";
-    const labels = { discard: "弃牌堆", lost: "迷失区", prizes: "奖赏卡" };
+    const labels = { discard: "弃牌堆", lost: "迷失区", prizes: "明牌奖赏" };
     let cards = [];
     if (zone === "discard") cards = view[`${prefix}_discard`] || [];
     if (zone === "lost") cards = view[`${prefix}_lost_zone`] || [];
     if (zone === "prizes") cards = (view[`${prefix}_face_up_prizes`] || []).filter(Boolean);
     const owner = seat === state.seat ? "你" : "对手";
-    $("#zoneInfo").innerHTML = `
-      <h3 style="margin:0 40px 4px 0">P${seat} · ${owner}的${labels[zone] || zone}</h3>
-      <p class="modalnote" style="margin:0 0 14px">${cards.length} 张${zone === "prizes" ? "（只显示已翻开的奖赏卡）" : ""}</p>
-      <div class="zonegrid">${cards.length
-        ? cards.map((id) => `<button type="button" class="poke ${imageSrc(id) ? "" : "noimg"}" data-card="${id}" style="--type:${typeColor(id)}">
-            <span class="artwrap">${artHtml(id)}</span>
-            <span class="plate"><span class="pname">${esc(cardName(id))}</span></span>
-          </button>`).join("")
-        : `<p class="modalnote" style="margin:0">这个区域还没有卡牌。</p>`}</div>`;
-    $("#zoneModal").classList.remove("hidden");
-    $("#zoneSheet .close").focus();
+    Object.assign(state.picker, {
+      open: true, minimized: false, mode: "view", token: null, kind: 0,
+      title: `${labels[zone] || zone} · P${seat}`,
+      eyebrow: `${owner}的${labels[zone] || zone}`,
+      subtitle: `共 ${cards.length} 张${zone === "prizes" ? "（仅显示已翻开的奖赏卡）" : ""}`,
+      scope: "",
+      cards: cards.map((def, i) => ({ def: Number(def), idx: i, action: null })),
+      legalCount: 0, total: cards.length, canShowAll: false, showAll: true,
+      selected: [], seat, zone,
+    });
+    renderPicker();
+  }
+
+  function refreshPickerView() {
+    const p = state.picker;
+    if (p.mode !== "view" || !p.open) return;
+    if (!state.snapshot) return;
+    const view = state.snapshot.view;
+    const prefix = p.seat === state.seat ? "my" : "opp";
+    let cards = [];
+    if (p.zone === "discard") cards = view[`${prefix}_discard`] || [];
+    if (p.zone === "lost") cards = view[`${prefix}_lost_zone`] || [];
+    if (p.zone === "prizes") cards = (view[`${prefix}_face_up_prizes`] || []).filter(Boolean);
+    p.cards = cards.map((def, i) => ({ def: Number(def), idx: i, action: null }));
+    p.total = cards.length;
+    p.subtitle = `共 ${cards.length} 张${p.zone === "prizes" ? "（仅显示已翻开的奖赏卡）" : ""}`;
+    renderPicker();
+  }
+
+  function syncPicker(snapshot) {
+    const info = pickerPrompt(snapshot);
+    const p = state.picker;
+    if (!info) {
+      if (p.mode === "search") closePicker();
+      else if (p.mode === "view") refreshPickerView();
+      return;
+    }
+    const data = buildPickerData(snapshot, info);
+    const token = `${snapshot.match_id}:${state.seat}:${info.kind}`;
+    const fresh = p.token !== token || p.mode !== "search";
+    const scope = info.source === "hand" ? "" : pickerScopeLabel(data.cards);
+    p.mode = "search";
+    p.token = token;
+    p.kind = info.kind;
+    p.title = info.title;
+    p.eyebrow = info.eyebrow;
+    p.cards = data.cards;
+    p.legalCount = data.legalCount;
+    p.total = data.total;
+    p.canShowAll = data.hasSource && data.legalCount < data.total;
+    p.subtitle = `${scope ? `${scope} · ` : ""}可选 ${data.legalCount} 张${data.hasSource ? ` · ${data.label}共 ${data.total} 张` : " · 牌库内容未公开"}`;
+    if (fresh) {
+      p.minimized = false;
+      p.showAll = false;
+      p.selected = [];
+      p.open = true;
+    } else {
+      // Drop selections that are no longer legal after a pick.
+      p.selected = p.selected.filter((idx) => p.cards.some((c) => c.idx === idx && c.action));
+    }
+    if (p.open) renderPicker();
+    else updatePickerPill();
+  }
+
+  async function postPickerAction(index) {
+    const response = await api(`/api/v1/matches/${state.matchId}/actions`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ seat: state.seat, action: index }),
+    });
+    const next = response.view?.acting_player;
+    if (next != null && next !== state.seat) {
+      state.seat = next;
+      state.selectedHand = null;
+      state.selectedCard = null;
+    }
+    await refresh();
+  }
+
+  async function runPickerPicks(picks) {
+    if (!picks.length || state.busy) return;
+    const kind = state.picker.kind;
+    const seat = state.seat;
+    state.busy = true;
+    state.picker.selected = [];
+    let done = 0;
+    try {
+      for (const pick of picks) {
+        const action = pickerActions().find((a) => Number(a.card_def) === Number(pick.def));
+        if (!action) break;
+        await postPickerAction(Number(action.index));
+        done += 1;
+        const currentKind = Number(state.snapshot?.prompt?.pending_kind || 0);
+        if (state.seat !== seat || !pickerPrompt(state.snapshot) || currentKind !== kind) break;
+      }
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      state.busy = false;
+    }
+    if (done < picks.length) {
+      toast(done
+        ? `本次只能选择 ${done} 张，其余选择已忽略。`
+        : "这张牌现在不能选。");
+    }
+    if (!pickerPrompt(state.snapshot)) {
+      closePicker();
+      return;
+    }
+    renderPicker();
+    // If every legal card has been used and the engine offers Done, finish.
+    if (state.picker.legalCount === 0 &&
+        currentActions().some((a) => a.kind === "end_or_done")) {
+      await pickerDone();
+    }
+  }
+
+  async function pickerDone() {
+    if (state.busy) return;
+    const end = currentActions().find((a) => a.kind === "end_or_done");
+    if (!end) return;
+    state.busy = true;
+    try {
+      await postPickerAction(Number(end.index));
+    } catch (error) {
+      toast(error.message);
+    } finally {
+      state.busy = false;
+    }
+    if (!pickerPrompt(state.snapshot)) closePicker();
+    else renderPicker();
+  }
+
+  function handlePickerClick(event) {
+    const p = state.picker;
+    if (event.target.closest("[data-picker-min]")) {
+      minimizePicker();
+      return;
+    }
+    if (event.target.closest("[data-picker-close]")) {
+      closePicker();
+      return;
+    }
+    const filter = event.target.closest("[data-picker-filter]");
+    if (filter) {
+      p.showAll = filter.dataset.pickerFilter === "all";
+      renderPicker();
+      return;
+    }
+    const arrow = event.target.closest("[data-picker-arrow]");
+    if (arrow) {
+      const track = $("#pickerTrack");
+      track.scrollBy({ left: Number(arrow.dataset.pickerArrow) * (track.clientWidth - 180), behavior: "smooth" });
+      return;
+    }
+    const remove = event.target.closest("[data-picker-remove]");
+    if (remove) {
+      const idx = Number(remove.dataset.pickerRemove);
+      p.selected = p.selected.filter((x) => x !== idx);
+      $(`#pickerTrack [data-pick="${idx}"]`)?.classList.remove("selected");
+      renderPickerFoot();
+      return;
+    }
+    if (event.target.closest("[data-picker-clear]")) {
+      p.selected = [];
+      $$("#pickerTrack .pick-card.selected").forEach((el) => el.classList.remove("selected"));
+      renderPickerFoot();
+      return;
+    }
+    if (event.target.closest("[data-picker-confirm]")) {
+      const picks = p.selected.map((idx) => p.cards.find((c) => c.idx === idx)).filter(Boolean);
+      runPickerPicks(picks);
+      return;
+    }
+    if (event.target.closest("[data-picker-done]")) {
+      pickerDone();
+      return;
+    }
+    const cardEl = event.target.closest("[data-pick]");
+    if (cardEl) {
+      if (p.mode !== "search") return;
+      const idx = Number(cardEl.dataset.pick);
+      if (cardEl.dataset.pickLegal === "0") {
+        toast("这张牌当前不能被选择。");
+        return;
+      }
+      togglePicker(idx);
+    }
   }
 
   // ---------------------------------------------------------------- events
   function bindGame() {
     document.addEventListener("click", (event) => {
+      if (event.target.closest("#pickerModal")) { handlePickerClick(event); return; }
+      if (event.target.closest("#pickerPill")) { openPicker(); return; }
       const close = event.target.closest("[data-close]");
       if (close) { closeModals(); return; }
 
@@ -2126,14 +2679,13 @@
               isEvolve(a) && Number(a.target_player) === owner && Number(a.slot_index) === slotIndex);
           }
         }
-        if ($("#zoneModal").classList.contains("hidden")) openCard(id, hint, evolveActions);
-        else { closeModals(); openCard(id, hint, evolveActions); }
+        openCard(id, hint, evolveActions);
         return;
       }
       const prize = event.target.closest(".prizechip");
       if (prize) { /* handled by zone buttons below */ }
       const zoneBtn = event.target.closest("[data-zone]");
-      if (zoneBtn) { openZone(Number(zoneBtn.dataset.seat), zoneBtn.dataset.zone); return; }
+      if (zoneBtn) { openPickerView(Number(zoneBtn.dataset.seat), zoneBtn.dataset.zone); return; }
       if (event.target.closest("#resetFilter")) {
         state.selectedHand = null;
         state.selectedCard = null;
@@ -2167,7 +2719,22 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") { closeModals(); hintOff(); }
+      if (!$("#pickerModal").classList.contains("hidden") &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+        const track = $("#pickerTrack");
+        const dir = event.key === "ArrowLeft" ? -1 : 1;
+        track.scrollBy({ left: dir * (track.clientWidth - 180), behavior: "smooth" });
+        event.preventDefault();
+        return;
+      }
+      if (event.key === "Escape") {
+        if (!$("#pickerModal").classList.contains("hidden")) {
+          if (state.picker.mode === "search") minimizePicker();
+          else closePicker();
+          return;
+        }
+        closeModals(); hintOff();
+      }
       if (event.key === "r" && !event.metaKey && !event.ctrlKey && !event.altKey) {
         if ($("#game").classList.contains("hidden")) return;
         refresh().catch((e) => toast(e.message));
@@ -2177,6 +2744,7 @@
     $("#log").addEventListener("scroll", () => {
       syncLogJump();
     });
+    $("#pickerTrack").addEventListener("scroll", updatePickerArrows);
     $("#logJump").addEventListener("click", () => {
       const list = $("#log");
       list.scrollTop = list.scrollHeight;

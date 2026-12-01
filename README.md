@@ -100,7 +100,13 @@ Open **http://127.0.0.1:8000/play**.
 5. Evolution actions have their own green “进化” section at the top of the rail, the target
    Pokémon is outlined in green, and its card sheet offers an evolve button. A Pokémon
    played this turn cannot evolve yet; its sheet says so.
-6. “新对局” returns to deck setup. The battle log on the right keeps the turn history and
+6. Deck and discard searches (Nest Ball, Ultra Ball, Buddy-Buddy Poffin, Night Stretcher, …)
+   open a carousel. It starts on the legal cards only (`基础宝可梦` for Nest Ball, for
+   example), with an **全部** toggle to browse the whole deck; illegal cards stay visible but
+   locked. Click cards to multi-select and confirm, or use **完成选择** to finish early.
+   **收起** hides the dialog without cancelling the search — a `检索中` pill reopens it.
+   The same carousel is the viewer for the discard pile, lost zone and face-up prizes.
+7. “新对局” returns to deck setup. The battle log on the right keeps the turn history and
    has its own “回到最新” jump when you scroll back.
 
 The page is a single static HTML file with no build step; the only other asset is the
