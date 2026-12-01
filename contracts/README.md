@@ -10,10 +10,18 @@ Draft wire contract between `ct-engine` (optionally), `ct-arena`, and the Twinle
 | `prompt-kinds.json` | `pending_kind` code → Twinleaf prompt type |
 | `fixtures/*.json` | Golden payloads validated in CI |
 
-## Draft status
+## Draft status and engine-side convergence
 
-These schemas are proposed by ct-arena and are **not yet frozen**. Two things are still
-owned by ct-engine#6 and will change the contract:
+These schemas are proposed by ct-arena and are **not yet frozen**. `ct-engine#6` is
+concurrently landing the engine-side `ct-ui/1` (`Game.ui_snapshot`, `action_descriptors`,
+`describe_action`, `event_log_from`) together with its own golden fixtures. When a wheel
+containing those APIs is published, the arena envelope below will be collapsed onto the
+engine snapshot plus a small set of arena fields (`match_id`, `seq`, `mode`, `seats`),
+and this directory will mirror the engine schema instead of wrapping `observe_view`.
+
+Until then, treat the engine repository's `contracts/ct-ui/1/` as authoritative for the
+**snapshot body**, and this directory as the **server envelope proposal**. Two things are
+still owned by ct-engine#6 and will change the contract:
 
 1. **Semantic `UiAction`** — today the arena emits `kind: "engine_index"` with a raw
    discrete action id. The engine will emit typed actions (`play_card`, `attach_energy`,

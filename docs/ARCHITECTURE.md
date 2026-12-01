@@ -85,11 +85,15 @@ seat descriptors, prompt metadata, and legal actions to the engine view. `view` 
 documented core with `additionalProperties: true` because ct-engine#6 has not frozen a
 dedicated UI struct yet; everything outside `view` is closed.
 
-The eventual engine-side additions are:
+The engine-side protocol is landing in ct-engine#6 as `Game.ui_snapshot`,
+`action_descriptors`, `describe_action`, and `event_log_from`, with its own
+`contracts/ct-ui/1/` golden fixtures. Once a wheel exposes those APIs, `Match` will consume
+`ui_snapshot` directly and wrap it with arena metadata, replacing today's
+`observe_view`-based envelope. Pending that:
 
-- typed `UiAction` descriptors (source/target/label) replacing `kind: "engine_index"`;
-- a stable `UiSnapshot` and structured `EventLog` type;
-- a `HistoryTree` / snapshot stack for undo and replay branching.
+- typed `UiAction` descriptors (`kind`/source/target/label) replace `kind: "engine_index"`;
+- `UiSnapshot` / structured `EventLog` replace the `observe_view` passthrough;
+- `HistoryTree` / snapshot stack enables undo and replay branching.
 
 `ct-arena` builds against the current engine and upgrades when those land.
 
