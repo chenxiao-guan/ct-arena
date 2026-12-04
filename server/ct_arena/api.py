@@ -5,8 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated, Any
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,7 +19,7 @@ from .decks import (
     EXAMPLE_DECKLIST,
     builtin_deck_index,
     deck_label,
-    parse_decklist,
+    parse_decklist_with_remaps,
     resolve_deck,
 )
 from .engine import GameFactory, engine_info, load_game_factory
@@ -29,6 +30,7 @@ from .protocol import build_event_log
 from .settings import Settings
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
+WEB_DIST_DIR = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 
 class CreateMatchRequest(BaseModel):
@@ -94,6 +96,7 @@ def create_app(
     app.state.registry = registry or MatchRegistry(max_matches=settings.max_matches)
     app.state.agents = agents or default_registry()
 
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(settings.cors_origins),
@@ -114,13 +117,23 @@ def create_app(
         return RedirectResponse(url="/play")
 
     @app.get("/play", include_in_schema=False)
-    def hotseat_page() -> FileResponse:
+    def play_page() -> FileResponse:
+        web_index = WEB_DIST_DIR / "index.html"
+        if web_index.exists():
+            return FileResponse(web_index)
         page = STATIC_DIR / "hotseat.html"
         if not page.exists():
-            raise HTTPException(status_code=500, detail="hotseat page is missing from the install")
+            raise HTTPException(status_code=500, detail="web frontend build is missing")
         return FileResponse(page)
 
-    # Web assets the play page loads directly (currently the display webfont).
+    if (WEB_DIST_DIR / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=WEB_DIST_DIR / "assets"), name="web-assets")
+    if (WEB_DIST_DIR / "game-logs").is_dir():
+        app.mount("/game-logs", StaticFiles(directory=WEB_DIST_DIR / "game-logs"), name="web-game-logs")
+    if (WEB_DIST_DIR / "agents").is_dir():
+        app.mount("/agents", StaticFiles(directory=WEB_DIST_DIR / "agents"), name="web-agents")
+
+    # Legacy static assets (fonts, card-images.json).
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     @app.get("/healthz")
@@ -162,11 +175,12 @@ def create_app(
         return {"agents": app.state.agents.ids()}
 
     @app.get("/api/v1/cards")
-    def list_cards(request: Request) -> dict[str, Any]:
+    def list_cards(request: Request, response: Response) -> dict[str, Any]:
         catalog = getattr(request.app.state, "cards", None)
         if catalog is None:
             catalog = card_catalog(request.app.state.settings.image_proxy)
             request.app.state.cards = catalog
+        response.headers["Cache-Control"] = "public, max-age=60"
         return {"cards": catalog}
 
     @app.get("/api/v1/card-images/{card_id}", include_in_schema=False)
@@ -199,8 +213,8 @@ def create_app(
 
     @app.post("/api/v1/decks/parse")
     def parse_deck(body: ParseDeckRequest) -> dict[str, Any]:
-        card_ids = parse_decklist(body.text)
-        return {"card_ids": card_ids, "count": len(card_ids)}
+        card_ids, remapped = parse_decklist_with_remaps(body.text)
+        return {"card_ids": card_ids, "count": len(card_ids), "remapped": remapped}
 
     @app.get("/api/v1/matches")
     def list_matches() -> dict[str, Any]:

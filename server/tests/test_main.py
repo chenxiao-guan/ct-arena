@@ -21,7 +21,8 @@ def test_engine_missing_is_reported_not_crashed():
     assert {"available", "version"} <= info.keys()
 
 
-def test_hotseat_page_and_root_redirect():
+def test_play_page_and_root_redirect():
+    from ct_arena.api import WEB_DIST_DIR
     from ct_arena.main import app
 
     client = TestClient(app)
@@ -32,9 +33,11 @@ def test_hotseat_page_and_root_redirect():
     page = client.get("/play")
     assert page.status_code == 200
     assert "text/html" in page.headers["content-type"]
-    assert "ct-arena" in page.text
-    assert "开始对局" in page.text
-    assert '/static/fonts/barlow-condensed-600.woff2' in page.text
+    if (WEB_DIST_DIR / "index.html").exists():
+        assert "CT Arena" in page.text
+        assert '<div id="app"></div>' in page.text
+    else:
+        assert "ct-arena" in page.text
 
     font = client.get("/static/fonts/barlow-condensed-600.woff2")
     assert font.status_code == 200

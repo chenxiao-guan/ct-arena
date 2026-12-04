@@ -1,7 +1,7 @@
 PYTHON ?= python3
 UV ?= uv
 
-.PHONY: install install-engine lint format test run fixtures
+.PHONY: install install-engine build-web dev-web lint format test run fixtures
 
 # Install the arena. Install ct-engine first (see README); it is not on PyPI yet.
 install:
@@ -10,6 +10,12 @@ install:
 # Helper for local checkouts: build/install the engine wheel from a sibling repo.
 install-engine:
 	$(PYTHON) -m pip install --index-url https://pypi.org/simple "ct-engine==0.2.1"
+
+build-web:
+	cd web && npm run build
+
+dev-web:
+	cd web && npm run dev:web
 
 lint:
 	ruff check .

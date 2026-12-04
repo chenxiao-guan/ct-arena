@@ -1,0 +1,1113 @@
+[
+  {
+    "key": "choose-option-context-41",
+    "title": "choose-option · Choose Turn Order",
+    "decision": {
+      "seq": 1,
+      "seat": 0,
+      "kind": "choose-option",
+      "message": "Choose Turn Order",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 1,
+          "label": "Go first"
+        },
+        {
+          "index": 1,
+          "type": 2,
+          "label": "Go second"
+        }
+      ]
+    }
+  },
+  {
+    "key": "choose-cards-context-1",
+    "title": "choose-cards · Choose Active Pokemon",
+    "decision": {
+      "seq": 2,
+      "seat": 1,
+      "kind": "choose-cards",
+      "message": "Choose Active Pokemon",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 3,
+          "area": 2,
+          "label": "Snover",
+          "card": {
+            "id": 722,
+            "serial": 68,
+            "playerIndex": 1,
+            "name": "Snover",
+            "fullName": "Snover",
+            "set": "MEG",
+            "setNumber": "35",
+            "superType": "Pokemon",
+            "cardType": 3,
+            "stage": 2,
+            "hp": 90,
+            "retreat": [
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "attacks": [
+              {
+                "name": "Beat",
+                "cost": [
+                  "Water"
+                ],
+                "damage": "10",
+                "text": ""
+              },
+              {
+                "name": "Icy Snow",
+                "cost": [
+                  "Water",
+                  "Water"
+                ],
+                "damage": "30",
+                "text": ""
+              }
+            ],
+            "powers": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "choose-option-context-38",
+    "title": "choose-option · Choose cards to draw",
+    "decision": {
+      "seq": 4,
+      "seat": 1,
+      "kind": "choose-option",
+      "message": "Choose cards to draw",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 0,
+          "label": "Draw 0",
+          "number": 0
+        },
+        {
+          "index": 1,
+          "type": 0,
+          "label": "Draw 1",
+          "number": 1
+        }
+      ]
+    }
+  },
+  {
+    "key": "main-context-0",
+    "title": "main · Main phase",
+    "decision": {
+      "seq": 5,
+      "seat": 0,
+      "kind": "main",
+      "message": "Main phase",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 48,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 0
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 1,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 36,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 2
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 2,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 35,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 3
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 3,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 38,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 4
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 4,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 46,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 5
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 5,
+          "type": 8,
+          "area": 2,
+          "label": "Basic {W} Energy",
+          "card": {
+            "id": 3,
+            "serial": 44,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "set": "SVE",
+            "setNumber": "3",
+            "superType": "Energy",
+            "cardType": 3,
+            "energyType": 3,
+            "hp": 0,
+            "retreat": [],
+            "attacks": [],
+            "powers": []
+          },
+          "hand": {
+            "playerIndex": 0,
+            "handIndex": 6
+          },
+          "boardTarget": {
+            "ownerIndex": 0,
+            "slot": "active",
+            "index": 0
+          }
+        },
+        {
+          "index": 6,
+          "type": 14,
+          "label": "End turn"
+        }
+      ]
+    }
+  },
+  {
+    "key": "choose-cards-context-7",
+    "title": "choose-cards · Choose Card",
+    "decision": {
+      "seq": 13,
+      "seat": 0,
+      "kind": "choose-cards",
+      "message": "Choose Card",
+      "min": 0,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 3,
+          "area": 1,
+          "label": "Mega Abomasnow ex",
+          "card": {
+            "id": 723,
+            "serial": 10,
+            "playerIndex": 0,
+            "name": "Mega Abomasnow ex",
+            "fullName": "Mega Abomasnow ex",
+            "set": "MEG",
+            "setNumber": "36",
+            "superType": "Pokemon",
+            "cardType": 3,
+            "stage": 3,
+            "evolvesFrom": "Snover",
+            "hp": 350,
+            "retreat": [
+              "Colorless",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "attacks": [
+              {
+                "name": "Hammer-lanche",
+                "cost": [
+                  "Water",
+                  "Water"
+                ],
+                "damage": "0",
+                "text": "Discard the top 6 cards of your deck, and this attack does 100 damage for each Basic {W} Energy card that you discarded in this way."
+              },
+              {
+                "name": "Frost Barrier",
+                "cost": [
+                  "Water",
+                  "Water",
+                  "Water"
+                ],
+                "damage": "200",
+                "text": "During your opponent’s next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+              }
+            ],
+            "powers": []
+          }
+        },
+        {
+          "index": 1,
+          "type": 3,
+          "area": 1,
+          "label": "Mega Abomasnow ex",
+          "card": {
+            "id": 723,
+            "serial": 11,
+            "playerIndex": 0,
+            "name": "Mega Abomasnow ex",
+            "fullName": "Mega Abomasnow ex",
+            "set": "MEG",
+            "setNumber": "36",
+            "superType": "Pokemon",
+            "cardType": 3,
+            "stage": 3,
+            "evolvesFrom": "Snover",
+            "hp": 350,
+            "retreat": [
+              "Colorless",
+              "Colorless",
+              "Colorless",
+              "Colorless"
+            ],
+            "attacks": [
+              {
+                "name": "Hammer-lanche",
+                "cost": [
+                  "Water",
+                  "Water"
+                ],
+                "damage": "0",
+                "text": "Discard the top 6 cards of your deck, and this attack does 100 damage for each Basic {W} Energy card that you discarded in this way."
+              },
+              {
+                "name": "Frost Barrier",
+                "cost": [
+                  "Water",
+                  "Water",
+                  "Water"
+                ],
+                "damage": "200",
+                "text": "During your opponent’s next turn, this Pokémon takes 30 less damage from attacks (after applying Weakness and Resistance)."
+              }
+            ],
+            "powers": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "key": "choose-prize-context-7",
+    "title": "choose-prize · Choose Card",
+    "decision": {
+      "seq": 24,
+      "seat": 1,
+      "kind": "choose-prize",
+      "message": "Choose Card",
+      "min": 1,
+      "max": 1,
+      "options": [
+        {
+          "index": 0,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        },
+        {
+          "index": 1,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        },
+        {
+          "index": 2,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        },
+        {
+          "index": 3,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        },
+        {
+          "index": 4,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        },
+        {
+          "index": 5,
+          "type": 3,
+          "area": 6,
+          "label": "Option 3"
+        }
+      ]
+    }
+  },
+  {
+    "key": "choose-cards-deck-search",
+    "title": "choose-cards · Deck search (Buddy-Buddy Poffin)",
+    "decision": {
+      "seq": 9,
+      "seat": 0,
+      "kind": "choose-cards",
+      "message": "Choose Bench Pokemon",
+      "min": 0,
+      "max": 2,
+      "options": [
+        {
+          "index": 0,
+          "type": 3,
+          "area": 1,
+          "label": "Applin",
+          "card": {
+            "id": 2001,
+            "serial": 31,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          }
+        },
+        {
+          "index": 1,
+          "type": 3,
+          "area": 1,
+          "label": "Snover",
+          "card": {
+            "id": 2003,
+            "serial": 19,
+            "playerIndex": 0,
+            "name": "Snover",
+            "fullName": "Snover",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 60
+          }
+        },
+        {
+          "index": 2,
+          "type": 3,
+          "area": 1,
+          "label": "Applin",
+          "card": {
+            "id": 2001,
+            "serial": 44,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          }
+        },
+        {
+          "index": 3,
+          "type": 3,
+          "area": 1,
+          "label": "Applin",
+          "card": {
+            "id": 2001,
+            "serial": 12,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          }
+        },
+        {
+          "index": 4,
+          "type": 3,
+          "area": 1,
+          "label": "Snover",
+          "card": {
+            "id": 2003,
+            "serial": 38,
+            "playerIndex": 0,
+            "name": "Snover",
+            "fullName": "Snover",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 60
+          }
+        },
+        {
+          "index": 5,
+          "type": 3,
+          "area": 1,
+          "label": "Applin",
+          "card": {
+            "id": 2001,
+            "serial": 27,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          }
+        }
+      ],
+      "deckCards": [
+        {
+          "card": {
+            "id": 2001,
+            "serial": 31,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          },
+          "optionIndex": 0
+        },
+        {
+          "card": {
+            "id": 2001,
+            "serial": 44,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          },
+          "optionIndex": 2
+        },
+        {
+          "card": {
+            "id": 2001,
+            "serial": 12,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          },
+          "optionIndex": 3
+        },
+        {
+          "card": {
+            "id": 2001,
+            "serial": 27,
+            "playerIndex": 0,
+            "name": "Applin",
+            "fullName": "Applin",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 70
+          },
+          "optionIndex": 5
+        },
+        {
+          "card": {
+            "id": 2002,
+            "serial": 50,
+            "playerIndex": 0,
+            "name": "Fezandipiti ex",
+            "fullName": "Fezandipiti ex",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 210
+          }
+        },
+        {
+          "card": {
+            "id": 2003,
+            "serial": 19,
+            "playerIndex": 0,
+            "name": "Snover",
+            "fullName": "Snover",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 60
+          },
+          "optionIndex": 1
+        },
+        {
+          "card": {
+            "id": 2003,
+            "serial": 38,
+            "playerIndex": 0,
+            "name": "Snover",
+            "fullName": "Snover",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 60
+          },
+          "optionIndex": 4
+        },
+        {
+          "card": {
+            "id": 2004,
+            "serial": 23,
+            "playerIndex": 0,
+            "name": "Squawkabilly ex",
+            "fullName": "Squawkabilly ex",
+            "superType": "Pokemon",
+            "stage": "Basic",
+            "hp": 180
+          }
+        },
+        {
+          "card": {
+            "id": 2005,
+            "serial": 41,
+            "playerIndex": 0,
+            "name": "Abomasnow",
+            "fullName": "Abomasnow",
+            "superType": "Pokemon",
+            "stage": "Stage 1",
+            "hp": 120
+          }
+        },
+        {
+          "card": {
+            "id": 2005,
+            "serial": 16,
+            "playerIndex": 0,
+            "name": "Abomasnow",
+            "fullName": "Abomasnow",
+            "superType": "Pokemon",
+            "stage": "Stage 1",
+            "hp": 120
+          }
+        },
+        {
+          "card": {
+            "id": 2006,
+            "serial": 29,
+            "playerIndex": 0,
+            "name": "Drakloak",
+            "fullName": "Drakloak",
+            "superType": "Pokemon",
+            "stage": "Stage 1",
+            "hp": 90
+          }
+        },
+        {
+          "card": {
+            "id": 2006,
+            "serial": 47,
+            "playerIndex": 0,
+            "name": "Drakloak",
+            "fullName": "Drakloak",
+            "superType": "Pokemon",
+            "stage": "Stage 1",
+            "hp": 90
+          }
+        },
+        {
+          "card": {
+            "id": 2007,
+            "serial": 10,
+            "playerIndex": 0,
+            "name": "Dragapult ex",
+            "fullName": "Dragapult ex",
+            "superType": "Pokemon",
+            "stage": "Stage 2",
+            "hp": 320
+          }
+        },
+        {
+          "card": {
+            "id": 2007,
+            "serial": 35,
+            "playerIndex": 0,
+            "name": "Dragapult ex",
+            "fullName": "Dragapult ex",
+            "superType": "Pokemon",
+            "stage": "Stage 2",
+            "hp": 320
+          }
+        },
+        {
+          "card": {
+            "id": 2008,
+            "serial": 22,
+            "playerIndex": 0,
+            "name": "Boss's Orders",
+            "fullName": "Boss's Orders",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2008,
+            "serial": 48,
+            "playerIndex": 0,
+            "name": "Boss's Orders",
+            "fullName": "Boss's Orders",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2009,
+            "serial": 14,
+            "playerIndex": 0,
+            "name": "Iono",
+            "fullName": "Iono",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2009,
+            "serial": 33,
+            "playerIndex": 0,
+            "name": "Iono",
+            "fullName": "Iono",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2009,
+            "serial": 26,
+            "playerIndex": 0,
+            "name": "Iono",
+            "fullName": "Iono",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2010,
+            "serial": 45,
+            "playerIndex": 0,
+            "name": "Professor's Research",
+            "fullName": "Professor's Research",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2010,
+            "serial": 18,
+            "playerIndex": 0,
+            "name": "Professor's Research",
+            "fullName": "Professor's Research",
+            "superType": "Trainer",
+            "trainerType": "Supporter"
+          }
+        },
+        {
+          "card": {
+            "id": 2011,
+            "serial": 37,
+            "playerIndex": 0,
+            "name": "Buddy-Buddy Poffin",
+            "fullName": "Buddy-Buddy Poffin",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2011,
+            "serial": 11,
+            "playerIndex": 0,
+            "name": "Buddy-Buddy Poffin",
+            "fullName": "Buddy-Buddy Poffin",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2012,
+            "serial": 30,
+            "playerIndex": 0,
+            "name": "Nest Ball",
+            "fullName": "Nest Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2012,
+            "serial": 49,
+            "playerIndex": 0,
+            "name": "Nest Ball",
+            "fullName": "Nest Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2012,
+            "serial": 21,
+            "playerIndex": 0,
+            "name": "Nest Ball",
+            "fullName": "Nest Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2013,
+            "serial": 40,
+            "playerIndex": 0,
+            "name": "Rare Candy",
+            "fullName": "Rare Candy",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2013,
+            "serial": 15,
+            "playerIndex": 0,
+            "name": "Rare Candy",
+            "fullName": "Rare Candy",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2013,
+            "serial": 34,
+            "playerIndex": 0,
+            "name": "Rare Candy",
+            "fullName": "Rare Candy",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2014,
+            "serial": 25,
+            "playerIndex": 0,
+            "name": "Switch",
+            "fullName": "Switch",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2014,
+            "serial": 43,
+            "playerIndex": 0,
+            "name": "Switch",
+            "fullName": "Switch",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2015,
+            "serial": 13,
+            "playerIndex": 0,
+            "name": "Ultra Ball",
+            "fullName": "Ultra Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2015,
+            "serial": 32,
+            "playerIndex": 0,
+            "name": "Ultra Ball",
+            "fullName": "Ultra Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2015,
+            "serial": 20,
+            "playerIndex": 0,
+            "name": "Ultra Ball",
+            "fullName": "Ultra Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2015,
+            "serial": 39,
+            "playerIndex": 0,
+            "name": "Ultra Ball",
+            "fullName": "Ultra Ball",
+            "superType": "Trainer",
+            "trainerType": "Item"
+          }
+        },
+        {
+          "card": {
+            "id": 2016,
+            "serial": 28,
+            "playerIndex": 0,
+            "name": "Bravery Charm",
+            "fullName": "Bravery Charm",
+            "superType": "Trainer",
+            "trainerType": "Pokémon Tool"
+          }
+        },
+        {
+          "card": {
+            "id": 2016,
+            "serial": 46,
+            "playerIndex": 0,
+            "name": "Bravery Charm",
+            "fullName": "Bravery Charm",
+            "superType": "Trainer",
+            "trainerType": "Pokémon Tool"
+          }
+        },
+        {
+          "card": {
+            "id": 2017,
+            "serial": 17,
+            "playerIndex": 0,
+            "name": "Technical Machine: Evolution",
+            "fullName": "Technical Machine: Evolution",
+            "superType": "Trainer",
+            "trainerType": "Pokémon Tool"
+          }
+        },
+        {
+          "card": {
+            "id": 2018,
+            "serial": 36,
+            "playerIndex": 0,
+            "name": "Forest of Vitality",
+            "fullName": "Forest of Vitality",
+            "superType": "Trainer",
+            "trainerType": "Stadium"
+          }
+        },
+        {
+          "card": {
+            "id": 2018,
+            "serial": 24,
+            "playerIndex": 0,
+            "name": "Forest of Vitality",
+            "fullName": "Forest of Vitality",
+            "superType": "Trainer",
+            "trainerType": "Stadium"
+          }
+        },
+        {
+          "card": {
+            "id": 2019,
+            "serial": 42,
+            "playerIndex": 0,
+            "name": "Basic {P} Energy",
+            "fullName": "Basic {P} Energy",
+            "superType": "Energy",
+            "energyType": 5
+          }
+        },
+        {
+          "card": {
+            "id": 2020,
+            "serial": 51,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "superType": "Energy",
+            "energyType": 3
+          }
+        },
+        {
+          "card": {
+            "id": 2020,
+            "serial": 52,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "superType": "Energy",
+            "energyType": 3
+          }
+        },
+        {
+          "card": {
+            "id": 2020,
+            "serial": 53,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "superType": "Energy",
+            "energyType": 3
+          }
+        },
+        {
+          "card": {
+            "id": 2020,
+            "serial": 54,
+            "playerIndex": 0,
+            "name": "Basic {W} Energy",
+            "fullName": "Basic {W} Energy",
+            "superType": "Energy",
+            "energyType": 3
+          }
+        },
+        {
+          "card": {
+            "id": 2021,
+            "serial": 55,
+            "playerIndex": 0,
+            "name": "Jet Energy",
+            "fullName": "Jet Energy",
+            "superType": "Energy",
+            "energyType": 0
+          }
+        }
+      ]
+    }
+  }
+]

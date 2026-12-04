@@ -144,3 +144,34 @@ def test_download_rejects_non_image_payload(catalog, monkeypatch):
     monkeypatch.setattr(images.urllib.request, "urlopen", lambda *a, **k: Response())
     with pytest.raises(ValueError):
         images._download("https://assets.tcgdex.net/en/sv/sv01/001/low.webp")
+
+
+def test_card_catalog_prefers_by_id_override(monkeypatch):
+    from ct_arena import cards as cards_mod
+    from ct_arena import engine as engine_mod
+
+    cards_mod.card_catalog.cache_clear()
+    monkeypatch.setattr(
+        cards_mod,
+        "image_map",
+        lambda: {"Charizard ex": "https://assets.tcgdex.net/en/sv/sv03.5/006"},
+    )
+    monkeypatch.setattr(
+        cards_mod,
+        "image_map_by_id",
+        lambda: {700: "https://assets.tcgdex.net/en/sv/sv03/125"},
+    )
+    monkeypatch.setattr(
+        engine_mod,
+        "card_catalog",
+        lambda: [
+            {"id": 24, "name": "Charizard ex"},
+            {"id": 700, "name": "Charizard ex"},
+        ],
+    )
+    try:
+        out = {c["id"]: c for c in cards_mod.card_catalog(proxy=True)}
+        assert out[24]["image_source"] == "https://assets.tcgdex.net/en/sv/sv03.5/006"
+        assert out[700]["image_source"] == "https://assets.tcgdex.net/en/sv/sv03/125"
+    finally:
+        cards_mod.card_catalog.cache_clear()

@@ -376,10 +376,85 @@
   .poke.emptyslot .slotnum { color: var(--faint); font-family: var(--display); font-size: 18px; letter-spacing: .04em; }
   .poke.emptyslot .slotname { color: var(--faint); font-size: 9px; letter-spacing: .08em; opacity: .7; }
   .poke.emptyslot .plate .slotname { display: none; }
+  .poke.emptyslot.targetable { cursor: pointer; }
+  .poke.emptyslot.targetable .artwrap {
+    border-style: solid; border-color: var(--gold);
+    background: rgba(240, 184, 75, .1);
+    box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 22px rgba(240, 184, 75, .22);
+    animation: pulseGold 1.8s ease-in-out infinite;
+  }
+  .poke.emptyslot.targetable .slotnum, .poke.emptyslot.targetable .slotname { color: var(--gold); opacity: 1; }
+  .poke.emptyslot.targetable:hover .artwrap { transform: translateY(-2px); background: rgba(240, 184, 75, .18); }
   .poke.hint .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 22px rgba(240, 184, 75, .25); transform: translateY(-2px); }
-  .poke.evolvable .artwrap { border-color: rgba(99, 217, 154, .8); box-shadow: 0 0 0 2px rgba(99, 217, 154, .25), 0 8px 20px rgba(0, 0, 0, .4); }
+  .poke.actionable .artwrap {
+    border-color: rgba(87, 220, 203, .82);
+    box-shadow: 0 0 0 2px rgba(87, 220, 203, .28), 0 0 18px rgba(87, 220, 203, .18);
+  }
+  .poke.actionable:hover .artwrap {
+    border-color: var(--p1);
+    box-shadow: 0 0 0 2px rgba(87, 220, 203, .55), 0 10px 24px rgba(0, 0, 0, .5);
+  }
+  .poke.popover-open .artwrap {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(240, 184, 75, .65), 0 0 22px rgba(240, 184, 75, .3);
+    transform: translateY(-3px);
+  }
+  .poke.evolvable .artwrap { border-color: rgba(99, 217, 154, .85); box-shadow: 0 0 0 2px rgba(99, 217, 154, .28), 0 8px 20px rgba(0, 0, 0, .4); }
   .poke.evolvable .pname::before { content: "↑ "; color: var(--win); font-weight: 700; }
+  .poke.targetable .artwrap {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2.5px rgba(240, 184, 75, .75), 0 0 26px rgba(240, 184, 75, .35);
+    transform: translateY(-3px);
+    animation: pulseGold 1.6s ease-in-out infinite;
+  }
+  .poke.targetable.target-evolve .artwrap {
+    border-color: var(--win);
+    box-shadow: 0 0 0 2.5px rgba(99, 217, 154, .8), 0 0 26px rgba(99, 217, 154, .35);
+    animation: pulseGreen 1.6s ease-in-out infinite;
+  }
+  .poke.targetable.target-retreat .artwrap {
+    border-color: var(--p1);
+    box-shadow: 0 0 0 2.5px rgba(87, 220, 203, .8), 0 0 26px rgba(87, 220, 203, .35);
+    animation: pulseCyan 1.6s ease-in-out infinite;
+  }
+  .poke.target-dim { opacity: .45; filter: saturate(.65); transition: opacity .15s ease, filter .15s ease; }
+  .poke.target-dim:hover { opacity: .75; }
+  .poke .actbadge {
+    position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); z-index: 4;
+    padding: 2px 7px; border-radius: 999px; font-size: 9.5px; font-weight: 700; line-height: 1.2;
+    white-space: nowrap; pointer-events: none; letter-spacing: .02em;
+    background: rgba(6, 12, 19, .92); color: var(--p1); border: 1px solid rgba(87, 220, 203, .65);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .55);
+  }
+  .poke.targetable .actbadge {
+    background: var(--gold); color: #160f04; border-color: var(--gold);
+  }
+  .poke.targetable.target-evolve .actbadge {
+    background: var(--win); color: #061810; border-color: var(--win);
+  }
+  .poke.targetable.target-retreat .actbadge {
+    background: var(--p1); color: #051618; border-color: var(--p1);
+  }
   .poke.ownside { cursor: pointer; }
+  @keyframes pulseGold {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(240, 184, 75, .75), 0 0 18px rgba(240, 184, 75, .25); }
+    50% { box-shadow: 0 0 0 3.5px rgba(240, 184, 75, .95), 0 0 30px rgba(240, 184, 75, .48); }
+  }
+  @keyframes pulseGreen {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(99, 217, 154, .75), 0 0 18px rgba(99, 217, 154, .25); }
+    50% { box-shadow: 0 0 0 3.5px rgba(99, 217, 154, .95), 0 0 30px rgba(99, 217, 154, .48); }
+  }
+  @keyframes pulseCyan {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(87, 220, 203, .75), 0 0 18px rgba(87, 220, 203, .25); }
+    50% { box-shadow: 0 0 0 3.5px rgba(87, 220, 203, .95), 0 0 30px rgba(87, 220, 203, .48); }
+  }
+  .prizechip.targetable {
+    cursor: pointer; border-color: var(--gold);
+    box-shadow: 0 0 0 2px rgba(240, 184, 75, .65), 0 0 12px rgba(240, 184, 75, .4);
+    transform: translateY(-2px);
+    animation: pulseGold 1.6s ease-in-out infinite;
+  }
+  .prizechip.targetable:hover { transform: translateY(-4px) scale(1.08); }
 
   .activecol .poke { width: calc(var(--aw) * .9); }
   .zone.me .activecol .poke { width: var(--aw); }
@@ -467,16 +542,36 @@
   .handcard:first-child { margin-left: 0; }
   .handcard .poke { width: 100%; }
   .handcard .plate { display: none; }
-  .handcard:hover { transform: translateY(-14px); z-index: 4; }
-  .handcard.selected { transform: translateY(-14px); z-index: 5; }
-  .handcard.selected .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .4), 0 10px 26px rgba(0, 0, 0, .5); }
-  .handcard.hint .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 20px rgba(240, 184, 75, .2); }
+  .handcard:hover { transform: translateY(-16px); z-index: 4; }
+  .handcard.playable { transform: translateY(-6px); z-index: 2; }
+  .handcard.playable:hover { transform: translateY(-18px); z-index: 5; }
+  .handcard.playable .artwrap {
+    border-color: rgba(240, 184, 75, .88);
+    box-shadow: 0 0 0 1.5px rgba(240, 184, 75, .45), 0 0 18px rgba(240, 184, 75, .25), 0 8px 16px rgba(0, 0, 0, .45);
+  }
   .handcard.playable::before {
     content: ""; position: absolute; inset: auto 8px -6px; height: 3px; border-radius: 2px;
-    background: var(--gold); opacity: .55;
+    background: var(--gold); opacity: .9; box-shadow: 0 0 8px rgba(240, 184, 75, .7);
   }
-  .handcard.evolve::before { background: var(--win); opacity: .9; }
-  .handcard.evolve .artwrap { box-shadow: 0 0 0 1px rgba(99, 217, 154, .55), 0 6px 14px rgba(0, 0, 0, .35); }
+  .handcard.evolve::before { background: var(--win); opacity: .95; box-shadow: 0 0 8px rgba(99, 217, 154, .7); }
+  .handcard.evolve .artwrap {
+    border-color: rgba(99, 217, 154, .92);
+    box-shadow: 0 0 0 1.5px rgba(99, 217, 154, .5), 0 0 18px rgba(99, 217, 154, .28), 0 8px 16px rgba(0, 0, 0, .45);
+  }
+  .handcard.unplayable { opacity: .52; filter: saturate(.7); }
+  .handcard.unplayable:hover { opacity: 1; filter: none; }
+  .handcard.dimmed { opacity: .42; filter: saturate(.65); }
+  .handcard.dimmed:hover { opacity: .88; filter: none; }
+  .handcard.selected { transform: translateY(-20px); z-index: 6; opacity: 1; filter: none; }
+  .handcard.selected .artwrap {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2.5px rgba(240, 184, 75, .8), 0 0 26px rgba(240, 184, 75, .4), 0 12px 26px rgba(0, 0, 0, .55);
+  }
+  .handcard.selected.evolve .artwrap {
+    border-color: var(--win);
+    box-shadow: 0 0 0 2.5px rgba(99, 217, 154, .85), 0 0 26px rgba(99, 217, 154, .4), 0 12px 26px rgba(0, 0, 0, .55);
+  }
+  .handcard.hint .artwrap { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(240, 184, 75, .35), 0 0 20px rgba(240, 184, 75, .2); }
   .handcard .pname { text-align: center; }
   .handempty { color: var(--faint); font-size: 12px; padding: 24px 0; }
 
@@ -515,11 +610,113 @@
   }
   .stadiumline b { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
   .stadiumline button {
-    border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
-    display: inline-flex; align-items: center; gap: 7px; padding: 2px 4px; border-radius: 5px;
+    border: 1px solid transparent; background: transparent; color: inherit; font: inherit; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 8px;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
   }
   .stadiumline button:hover b { color: var(--text); }
+  .stadiumline.actionable button {
+    border-color: rgba(87, 220, 203, .7); background: rgba(87, 220, 203, .1);
+    box-shadow: 0 0 14px rgba(87, 220, 203, .2);
+  }
+  .stadiumline.actionable b { color: var(--text); }
+  .stadiumline.targetable button {
+    border-color: var(--gold); background: rgba(240, 184, 75, .14); color: var(--gold);
+    box-shadow: 0 0 16px rgba(240, 184, 75, .3);
+    animation: pulseGold 1.6s ease-in-out infinite;
+  }
+  .stadiumline .stbadge {
+    font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: rgba(87, 220, 203, .18); color: var(--p1); border: 1px solid rgba(87, 220, 203, .45);
+  }
   .stadiumicon { width: 14px; height: 14px; border-radius: 3px; background: linear-gradient(135deg, #2b3f52, #16232f); border: 1px solid var(--edge); display: inline-block; }
+
+  /* ---------- tabletop mode banner & action popover ---------- */
+  .modebanner {
+    position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 20;
+    display: inline-flex; align-items: center; gap: 10px;
+    max-width: calc(100% - 32px); padding: 7px 12px 7px 14px;
+    border-radius: 999px; border: 1px solid rgba(240, 184, 75, .6);
+    background: rgba(9, 16, 24, .94); backdrop-filter: blur(8px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .55);
+    font-size: 12px; color: var(--text);
+  }
+  .modebanner.mode-evolve { border-color: rgba(99, 217, 154, .7); }
+  .modebanner.mode-retreat { border-color: rgba(87, 220, 203, .7); }
+  .modebanner .mdot {
+    width: 7px; height: 7px; border-radius: 50%; flex: 0 0 auto;
+    background: var(--gold); box-shadow: 0 0 8px var(--gold);
+  }
+  .modebanner.mode-evolve .mdot { background: var(--win); box-shadow: 0 0 8px var(--win); }
+  .modebanner.mode-retreat .mdot { background: var(--p1); box-shadow: 0 0 8px var(--p1); }
+  .modebanner .mtxt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modebanner .mtxt b { color: var(--gold); font-weight: 650; }
+  .modebanner.mode-evolve .mtxt b { color: var(--win); }
+  .modebanner.mode-retreat .mtxt b { color: var(--p1); }
+  .modebanner .macts { display: inline-flex; gap: 6px; flex: 0 0 auto; }
+
+  .action-popover {
+    position: fixed; z-index: 40; width: 274px; max-width: calc(100vw - 20px);
+    padding: 10px; border-radius: 13px;
+    background: linear-gradient(180deg, rgba(18, 30, 44, .97), rgba(10, 17, 26, .98));
+    border: 1px solid rgba(240, 184, 75, .38);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, .68), 0 0 0 1px rgba(255, 255, 255, .04);
+    backdrop-filter: blur(10px);
+  }
+  .pop-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 0 2px 8px; margin-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, .06);
+  }
+  .pop-head .pop-title {
+    font-size: 13px; font-weight: 650; color: var(--text);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1;
+  }
+  .pop-head .pop-sub { font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+  .pop-head .pop-x {
+    width: 22px; height: 22px; padding: 0; border-radius: 6px; border: 1px solid var(--edge);
+    background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center;
+    font-size: 14px; line-height: 1;
+  }
+  .pop-head .pop-x:hover { color: var(--text); border-color: var(--faint); }
+  .pop-list { display: flex; flex-direction: column; gap: 5px; }
+  .pop-btn {
+    width: 100%; display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; border-radius: 9px;
+    border: 1px solid var(--edge); background: rgba(18, 32, 46, .72);
+    color: var(--text); text-align: left; cursor: pointer;
+    transition: border-color .12s ease, background .12s ease, transform .06s ease;
+  }
+  .pop-btn:hover:not(:disabled) { border-color: var(--gold); background: rgba(28, 46, 66, .92); }
+  .pop-btn:active:not(:disabled) { transform: scale(.99); }
+  .pop-btn.pop-atk { border-left: 3px solid var(--danger); }
+  .pop-btn.pop-atk:hover:not(:disabled) { border-color: var(--danger); }
+  .pop-btn.pop-ability { border-left: 3px solid var(--p1); }
+  .pop-btn.pop-ability:hover:not(:disabled) { border-color: var(--p1); }
+  .pop-btn.pop-retreat { border-left: 3px solid var(--gold); }
+  .pop-btn.pop-evolve { border-left: 3px solid var(--win); }
+  .pop-btn.pop-evolve:hover:not(:disabled) { border-color: var(--win); }
+  .pop-btn.pop-play {
+    background: rgba(240, 184, 75, .14); border-color: rgba(240, 184, 75, .55);
+    color: var(--gold); font-weight: 650;
+  }
+  .pop-btn.pop-play:hover:not(:disabled) { background: rgba(240, 184, 75, .24); border-color: var(--gold); }
+  .pop-btn .pbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .pop-btn .ptitle { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pop-btn .pnote { font-size: 10px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pop-btn .ptail { flex: 0 0 auto; display: flex; align-items: center; gap: 5px; }
+  .pop-btn .dmgval { font-family: var(--display); font-size: 18px; color: #ffb3aa; }
+  .pop-btn .cost { display: flex; gap: 2px; }
+  .pop-btn .cost .pip { width: 9px; height: 9px; }
+  .pop-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, .05);
+  }
+  .pop-link {
+    border: 0; background: transparent; color: var(--muted); font-size: 11px;
+    padding: 3px 5px; border-radius: 5px; cursor: pointer;
+  }
+  .pop-link:hover { color: var(--text); background: rgba(255, 255, 255, .05); }
 
   /* ---------- rail ---------- */
   .rail {
@@ -527,20 +724,37 @@
     background: linear-gradient(180deg, #0a121b, #070d14);
     border-left: 1px solid var(--edge-soft);
   }
-  .promptcard { flex: 0 0 auto; padding: 16px 16px 14px; border-bottom: 1px solid var(--edge-soft); }
-  .prompt-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 7px; }
+  .promptcard { flex: 0 0 auto; padding: 14px 16px 12px; border-bottom: 1px solid var(--edge-soft); }
+  .prompt-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--faint); margin-bottom: 6px; }
   .prompt-eyebrow .pipdot { width: 6px; height: 6px; border-radius: 50%; background: var(--mine); }
   .promptcard h2 { margin: 0; font-size: 19px; line-height: 1.25; font-weight: 650; letter-spacing: .01em; }
-  .promptcard .sub { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+  .promptcard .sub { margin: 5px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
   .promptcard .sub.promote { color: var(--win); font-weight: 600; }
   .promptcard.wait h2 { color: var(--muted); }
   .promptcard.over h2 { color: var(--gold); }
   .promptcard .switchbtn { margin-top: 10px; }
+  .prompt-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+  .pchip {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px;
+    border: 1px solid var(--edge); background: rgba(17, 30, 43, .6); color: var(--muted);
+  }
+  .pchip.gold { border-color: rgba(240, 184, 75, .4); color: var(--gold); background: rgba(240, 184, 75, .08); }
+  .pchip.cyan { border-color: rgba(87, 220, 203, .4); color: var(--p1); background: rgba(87, 220, 203, .08); }
+  .pchip.green { border-color: rgba(99, 217, 154, .45); color: var(--win); background: rgba(99, 217, 154, .08); }
 
   .actions {
-    flex: 0 1 auto; min-height: 150px; max-height: 54vh; overflow-y: auto;
-    padding: 12px 12px 4px;
+    flex: 0 1 auto; max-height: 44vh; overflow-y: auto;
+    padding: 8px 12px 2px;
   }
+  .actions:empty { display: none; padding: 0; }
+  .rawtoggle {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; padding: 6px 8px; margin: 2px 0 4px;
+    border: 1px dashed var(--edge-soft); border-radius: 8px;
+    background: transparent; color: var(--faint); font-size: 11px; cursor: pointer;
+  }
+  .rawtoggle:hover { color: var(--muted); border-color: var(--edge); }
   .actions::-webkit-scrollbar, .loglist::-webkit-scrollbar { width: 8px; }
   .actions::-webkit-scrollbar-thumb, .loglist::-webkit-scrollbar-thumb { background: #1d2e3d; border-radius: 8px; }
   .agroup + .agroup { margin-top: 14px; }
@@ -1009,6 +1223,7 @@
 
   <div class="stage">
     <main class="tablecol" id="tablecol">
+      <div class="modebanner hidden" id="modeBanner" role="status"></div>
       <section class="zone opp" id="oppZone" data-seat="0" aria-label="对手区域"></section>
       <div class="midline">
         <div class="stadiumline" id="stadiumLine"></div>
@@ -1037,6 +1252,9 @@
     </aside>
   </div>
 </div>
+
+<!-- anchored tabletop action popover -->
+<div id="actionPopover" class="action-popover hidden" role="dialog" aria-label="卡牌操作"></div>
 
 <!-- card detail -->
 <div id="cardModal" class="modal hidden">
@@ -1094,12 +1312,15 @@
     version: null,
     selectedHand: null,   // hand index
     selectedCard: null,   // card def
+    retreatMode: false,   // selecting a bench Pokémon to retreat into
+    popover: null,        // { kind: "poke"|"hand"|"stadium", owner, slot, handIndex, cardDef }
+    showRawActions: false,
     logScroll: true,
     retrySeq: null,
     picker: {
       open: false, minimized: false, mode: null, token: null, kind: 0,
       title: "", eyebrow: "", subtitle: "", scope: "",
-      cards: [], legalCount: 0, total: 0, canShowAll: false, showAll: false,
+      cards: [], legalCount: 0, total: 0, maxSelect: null, canShowAll: false, showAll: false,
       selected: [], seat: null, zone: null,
     },
   };
@@ -1130,7 +1351,7 @@
   };
 
   const PENDING = {
-    1: "选择出战宝可梦", 2: "选择后备宝可梦", 3: "重新抽牌", 4: "弃掉手牌",
+    1: "选择出战宝可梦", 2: "选择后备宝可梦", 3: "对手重洗 · 额外抽牌", 4: "弃掉手牌",
     5: "抽牌", 6: "抽牌至手牌上限", 7: "洗牌", 8: "洗手牌并抽牌", 9: "手牌放回牌库底",
     10: "弃手牌并抽牌", 11: "从牌库检索", 12: "从弃牌堆检索", 13: "查看牌库顶",
     14: "从牌库顶选取", 15: "拉出对手宝可梦", 16: "选择己方宝可梦", 17: "选择进化形态",
@@ -1154,7 +1375,7 @@
     play_hand_on_slot: "出牌", attack: "招式", retreat_to_bench: "撤退",
     select_bench: "选择后备", select_prize: "拿奖赏", select_active_energy: "选能量",
     select_hand: "选手牌", select_deck: "检索牌库", select_discard: "检索弃牌",
-    select_number: "选牌", select_energy: "选能量",
+    select_number: "选数量", select_energy: "选能量",
     use_ability: "特性", play_card: "出牌", attach_energy: "贴能", evolve: "进化",
     choose_card: "选牌", choose_pokemon: "选宝可梦", confirm: "确认", pass: "跳过",
     use_stadium: "竞技场", end_or_done: "结束", engine_index: "旧版动作",
@@ -1177,9 +1398,20 @@
     }
     return null;
   }
-  const prettyLabel = (label) => String(label ?? "")
-    .replace(/^Choose (\d+)$/, "选择第 $1 张")
-    .replace(/^Evolve (.+) into (.+)$/i, "进化 $1 → $2");
+  const prettyLabel = (label, action = null) => {
+    const raw = String(label ?? "");
+    const mNum = raw.match(/^Choose (\d+)$/);
+    if (mNum) {
+      const n = Number(mNum[1]);
+      const pk = Number(state.snapshot?.prompt?.pending_kind || 0);
+      if (action?.kind === "select_number" || pk === 3) {
+        if (pk === 3) return n === 0 ? "不额外抽牌（0 张）" : `额外抽 ${n} 张`;
+        return `选择 ${n}`;
+      }
+      return `选择 ${n}`;
+    }
+    return raw.replace(/^Evolve (.+) into (.+)$/i, "进化 $1 → $2");
+  };
   const logKind = (entry) => (entry.kind === "play_hand_on_slot" && /^Evolve\b/i.test(String(entry.label || ""))
     ? "进化"
     : (KIND_LABEL[entry.kind] || entry.kind));
@@ -1204,7 +1436,9 @@
   function imageSrc(id, size = "low") {
     const c = card(id);
     if (!c || !c.image) return null;
-    return c.image.startsWith("/") ? `${c.image}?size=${size}` : `${c.image}/${size}.webp`;
+    if (!c.image.startsWith("/")) return `${c.image}/${size}.webp`;
+    const tag = c.image_source ? `&v=${encodeURIComponent(c.image_source.split("/").slice(-2).join("-"))}` : "";
+    return `${c.image}?size=${size}${tag}`;
   }
 
   function artHtml(id) {
@@ -1458,7 +1692,8 @@
     const empty = !slot || !slot.occupied;
     const sizeCls = isActive ? "active" : "bench";
     if (empty) {
-      return `<button type="button" class="poke emptyslot ${sizeCls}" ${own ? "" : "disabled"}
+      return `<button type="button" class="poke emptyslot ${sizeCls}"
+        data-owner="${ownerSeat}" data-slot="${index}" data-empty="1" ${own ? "" : "disabled"}
         aria-label="${isActive ? "战斗场空" : `后备 ${index} 空`}">
         <span class="artwrap">
           <span class="slotnum">${isActive ? "◆" : index}</span>
@@ -1501,6 +1736,29 @@
     const left = Number(view[`${prefix}_prizes_left`] || 0);
     const faceUp = view[`${prefix}_face_up_prizes`] || [];
     const anyOpen = faceUp.some((x) => x);
+    const prizeActions = (prefix === "my" && isMyTurn())
+      ? currentActions().filter((a) => a.kind === "select_prize")
+      : [];
+    if (prizeActions.length) {
+      const byIdx = new Map(prizeActions.map((a) => [Number(a.prize_index), a]));
+      const chips = Array.from({ length: 6 }, (_, i) => {
+        const actObj = byIdx.get(i);
+        if (actObj) {
+          const up = faceUp[i];
+          return `<button type="button" class="prizechip targetable ${up ? "open" : ""}"
+            data-action="${Number(actObj.index)}" title="点击拿取奖赏卡 #${i + 1}${up ? " · " + esc(cardName(up)) : ""}">
+            ${up && imageSrc(up) ? `<img src="${esc(imageSrc(up))}" alt="">` : ""}
+          </button>`;
+        }
+        if (i >= left) return `<span class="prizechip taken" title="已拿取"></span>`;
+        const up = faceUp[i];
+        return `<span class="prizechip ${up ? "open" : ""}" title="${up ? "明牌奖赏 · " + esc(cardName(up)) : "未翻开的奖赏卡"}">${up && imageSrc(up) ? `<img src="${esc(imageSrc(up))}" alt="">` : ""}</span>`;
+      }).join("");
+      return `<div class="prizes">
+        <div class="stat"><span>奖赏</span><b>${left}</b><span>/ 6</span></div>
+        <div class="prizechips" role="group" aria-label="选择奖赏卡">${chips}</div>
+      </div>`;
+    }
     const chips = Array.from({ length: 6 }, (_, i) => {
       if (i >= left) return `<span class="prizechip taken" title="已拿取"></span>`;
       const up = faceUp[i];
@@ -1586,17 +1844,26 @@
 
   function handHtml(view) {
     const hand = view.my_hand || [];
-    const actions = currentActions();
+    const mine = isMyTurn();
+    const actions = mine ? currentActions() : [];
     const playable = new Set();
     const evolvable = new Set();
     for (const a of actions) {
       if (a.hand_index != null) playable.add(Number(a.hand_index));
       if (isEvolve(a) && a.hand_index != null) evolvable.add(Number(a.hand_index));
     }
+    const hasSel = state.selectedHand != null;
     const cards = hand.map((def, i) => {
       const sel = state.selectedHand === i;
-      const can = playable.has(i);
-      return `<div class="handcard ${sel ? "selected" : ""} ${can ? "playable" : ""} ${evolvable.has(i) ? "evolve" : ""}" data-hand="${i}" data-name="${esc(cardName(def))}">
+      const can = mine && playable.has(i);
+      const cls = [
+        "handcard",
+        sel ? "selected" : "",
+        can ? "playable" : (mine ? "unplayable" : ""),
+        evolvable.has(i) ? "evolve" : "",
+        hasSel && !sel ? "dimmed" : "",
+      ].filter(Boolean).join(" ");
+      return `<div class="${cls}" data-hand="${i}" data-name="${esc(cardName(def))}">
         <button type="button" class="poke ${imageSrc(def) ? "" : "noimg"}" data-card="${def}" data-hand-index="${i}"
              style="--type:${typeColor(def)}" title="${esc(cardName(def))}">
           <span class="artwrap">${artHtml(def)}</span>
@@ -1606,7 +1873,7 @@
     return `<div class="handlabel">
       <span class="n">${hand.length}</span>
       <span class="t">手牌</span>
-      <span class="hint">点选筛选动作<br>双击查看卡牌</span>
+      <span class="hint">高亮牌左键打出<br>右键查看详情</span>
     </div>
     <div class="fan">${cards || '<span class="handempty">手牌为空</span>'}</div>`;
   }
@@ -1678,7 +1945,7 @@
   function actionRow(action, opts = {}) {
     const kind = action.kind;
     const idx = Number(action.index);
-    const title = prettyLabel(action.label) || `Action ${idx}`;
+    const title = prettyLabel(action.label, action) || `Action ${idx}`;
     const handAttr = action.hand_index != null ? `data-hint-hand="${Number(action.hand_index)}"` : "";
     const targetAttr = (action.target_player != null && action.slot_index != null)
       ? `data-hint-owner="${Number(action.target_player)}" data-hint-slot="${Number(action.slot_index)}"` : "";
@@ -1800,6 +2067,469 @@
     return html;
   }
 
+  // ---------------------------------------------------------------- tabletop interaction helpers
+  function isMyTurn() {
+    return Boolean(state.snapshot && !state.snapshot.is_over && state.snapshot.view?.acting_player === state.seat);
+  }
+
+  function hasSlotTarget(action) {
+    return action && action.target_player != null && action.slot_index != null;
+  }
+
+  function actionsForHand(index) {
+    return currentActions().filter((a) => a.hand_index != null && Number(a.hand_index) === Number(index));
+  }
+
+  function isBenchPlayAction(action) {
+    return Boolean(action && (action.kind === "select_hand" || action.kind === "play_card") &&
+      !hasSlotTarget(action) && /^Bench\b/i.test(String(action.label || "")));
+  }
+
+  function isStadiumPlayAction(action) {
+    if (!action || hasSlotTarget(action)) return false;
+    const c = card(action.card_def);
+    return Boolean(c && c.kind === 1 && c.trainer_kind === 2);
+  }
+
+  function slotActions(owner, slot) {
+    if (!isMyTurn()) return { attacks: [], abilities: [], retreats: [], evolves: [] };
+    const all = currentActions();
+    const own = Number(owner) === Number(state.seat);
+    const s = Number(slot);
+    const attacks = (own && s === 0) ? all.filter((a) => a.kind === "attack") : [];
+    const abilities = own ? all.filter((a) => a.kind === "use_ability" && Number(a.slot_index ?? 0) === s) : [];
+    const retreats = (own && s === 0) ? all.filter((a) => a.kind === "retreat_to_bench") : [];
+    const evolves = all.filter((a) => isEvolve(a) && Number(a.target_player) === Number(owner) && Number(a.slot_index) === s);
+    return { attacks, abilities, retreats, evolves };
+  }
+
+  function directBoardPromptActions() {
+    if (!isMyTurn()) return [];
+    const pk = Number(state.snapshot?.prompt?.pending_kind || 0);
+    if (!pk) return [];
+    return currentActions().filter((a) =>
+      (a.kind === "select_bench" || a.kind === "select_slot" || a.kind === "choose_pokemon") &&
+      hasSlotTarget(a));
+  }
+
+  function stadiumUseAction() {
+    if (!isMyTurn()) return null;
+    return currentActions().find((a) => a.kind === "use_stadium") || null;
+  }
+
+  // Returns true if this action is directly reachable via tabletop highlight & click
+  // (or the card picker modal / end-turn footer).
+  function isTabletopHandled(action) {
+    const k = String(action.kind || "");
+    if (k === "end_or_done") return true;
+    if (k === "attack" || k === "use_ability" || k === "retreat_to_bench" || k === "use_stadium") return true;
+    if (k === "select_prize") return true;
+    if (action.hand_index != null && (k === "select_hand" || k === "play_hand_on_slot" ||
+        k === "play_card" || k === "attach_energy" || k === "evolve")) return true;
+    if ((k === "select_bench" || k === "select_slot" || k === "choose_pokemon") && hasSlotTarget(action)) return true;
+    if (pickerPrompt(state.snapshot) && (k === "select_deck" || k === "select_discard" ||
+        k === "select_hand" || k === "choose_card")) return true;
+    return false;
+  }
+
+  function playHandActionLabel(action) {
+    const label = String(action.label || "");
+    if (/^Bench\b/i.test(label)) return "放到后备区";
+    if (/^Choose .+ as Active/i.test(label)) return "设为出战宝可梦";
+    if (isStadiumPlayAction(action)) return "打出竞技场";
+    const c = card(action.card_def);
+    if (c && c.kind === 1) {
+      const tk = TRAINER_KIND[c.trainer_kind] || "训练家";
+      return `打出${tk}`;
+    }
+    return prettyLabel(label) || `打出 ${cardName(action.card_def)}`;
+  }
+
+  function targetBadgeForHand(action) {
+    if (isEvolve(action)) return "进化";
+    const c = card(action.card_def);
+    if (c && c.kind === 2) return "贴能";
+    if (c && c.kind === 1 && c.trainer_kind === 3) return "装备";
+    return "目标";
+  }
+
+  function promptTargetBadge(pk) {
+    if (pk === 26) return "出战";
+    if (pk === 15) return "拉出";
+    if (pk === 18 || pk === 19) return "伤害";
+    if (pk === 22) return "狙击";
+    if (pk === 24) return "弃置";
+    return "选择";
+  }
+
+  function setBadge(pokeEl, text) {
+    const wrap = $(".artwrap", pokeEl);
+    if (!wrap) return;
+    let badge = $(".actbadge", wrap);
+    if (!text) {
+      if (badge) badge.remove();
+      return;
+    }
+    if (!badge) {
+      badge = document.createElement("span");
+      badge.className = "actbadge";
+      wrap.appendChild(badge);
+    }
+    badge.textContent = text;
+  }
+
+  function syncTableHighlights() {
+    const snapshot = state.snapshot;
+    const banner = $("#modeBanner");
+    if (!snapshot) {
+      banner.classList.add("hidden");
+      return;
+    }
+    const mine = isMyTurn();
+    const pk = Number(snapshot.prompt?.pending_kind || 0);
+    const allPokes = $$("#oppZone .poke, #ownZone .poke");
+
+    // Reset tabletop highlight classes and badges.
+    allPokes.forEach((el) => {
+      el.classList.remove("targetable", "target-evolve", "target-retreat", "target-dim", "actionable", "evolvable", "popover-open");
+      setBadge(el, "");
+    });
+    const stadiumEl = $("#stadiumLine");
+    if (stadiumEl) stadiumEl.classList.remove("actionable", "targetable");
+
+    // Sync hand card selection / dimming in place.
+    const hasSel = state.selectedHand != null;
+    $$(".handcard").forEach((el) => {
+      const idx = Number(el.dataset.hand);
+      el.classList.toggle("selected", hasSel && idx === state.selectedHand);
+      el.classList.toggle("dimmed", hasSel && idx !== state.selectedHand);
+    });
+
+    banner.className = "modebanner hidden";
+    banner.innerHTML = "";
+    if (!mine) return;
+
+    const findPoke = (owner, slot) =>
+      $(`#oppZone .poke[data-owner="${owner}"][data-slot="${slot}"], #ownZone .poke[data-owner="${owner}"][data-slot="${slot}"]`);
+
+    // 1. Retreat target selection mode
+    if (state.retreatMode) {
+      const retreats = currentActions().filter((a) => a.kind === "retreat_to_bench");
+      const targets = new Set();
+      for (const a of retreats) {
+        const el = findPoke(a.target_player, a.slot_index);
+        if (el) {
+          el.classList.add("targetable", "target-retreat");
+          setBadge(el, "撤退到此");
+          targets.add(el);
+        }
+      }
+      allPokes.forEach((el) => {
+        if (!el.classList.contains("emptyslot") && !targets.has(el)) el.classList.add("target-dim");
+      });
+      banner.className = "modebanner mode-retreat";
+      banner.innerHTML = `<span class="mdot"></span>
+        <span class="mtxt"><b>撤退</b> · 请点击高亮的后备宝可梦</span>
+        <span class="macts"><button type="button" class="btn sm ghost" data-cancel-mode>取消</button></span>`;
+      return;
+    }
+
+    // 2. Hand card selected
+    if (state.selectedHand != null) {
+      const hActs = actionsForHand(state.selectedHand);
+      const targeted = hActs.filter(hasSlotTarget);
+      const benchAct = hActs.find(isBenchPlayAction);
+      const stadAct = hActs.find(isStadiumPlayAction);
+      const anyEvo = targeted.some(isEvolve);
+
+      if (targeted.length) {
+        const targets = new Set();
+        for (const a of targeted) {
+          const el = findPoke(a.target_player, a.slot_index);
+          if (el) {
+            el.classList.add("targetable");
+            if (isEvolve(a)) el.classList.add("target-evolve");
+            setBadge(el, targetBadgeForHand(a));
+            targets.add(el);
+          }
+        }
+        allPokes.forEach((el) => {
+          if (!el.classList.contains("emptyslot") && !targets.has(el)) el.classList.add("target-dim");
+        });
+        banner.className = `modebanner ${anyEvo ? "mode-evolve" : ""}`;
+        banner.innerHTML = `<span class="mdot"></span>
+          <span class="mtxt">已选 <b>${esc(cardName(state.selectedCard))}</b> · 点击场上高亮的宝可梦</span>
+          <span class="macts">
+            <button type="button" class="btn sm ghost" data-inspect-card="${Number(state.selectedCard)}">详情</button>
+            <button type="button" class="btn sm ghost" data-cancel-mode>取消</button>
+          </span>`;
+      }
+      if (benchAct) {
+        $$('#ownZone .poke.emptyslot[data-slot]:not([data-slot="0"])').forEach((el) => {
+          el.classList.add("targetable");
+        });
+      }
+      if (stadAct && stadiumEl) {
+        stadiumEl.classList.add("targetable");
+      }
+      return;
+    }
+
+    // 3. Direct board-target prompt (Boss's Orders, Promote after KO, Damage Counters, etc.)
+    const boardPrompts = directBoardPromptActions();
+    if (boardPrompts.length) {
+      const targets = new Set();
+      const badge = promptTargetBadge(pk);
+      for (const a of boardPrompts) {
+        const el = findPoke(a.target_player, a.slot_index);
+        if (el) {
+          el.classList.add("targetable");
+          setBadge(el, badge);
+          targets.add(el);
+        }
+      }
+      allPokes.forEach((el) => {
+        if (!el.classList.contains("emptyslot") && !targets.has(el)) el.classList.add("target-dim");
+      });
+      banner.className = "modebanner";
+      banner.innerHTML = `<span class="mdot"></span>
+        <span class="mtxt"><b>${esc(PENDING[pk] || "选择目标")}</b> · 请直接点击场上高亮的宝可梦</span>`;
+      return;
+    }
+
+    // 4. Normal turn: highlight actionable board Pokémon, evolvable targets, and usable stadium
+    if (pk === 0) {
+      $$("#ownZone .poke[data-owner]:not(.emptyslot)").forEach((el) => {
+        const owner = Number(el.dataset.owner);
+        const slot = Number(el.dataset.slot);
+        const sa = slotActions(owner, slot);
+        const hasAct = sa.attacks.length || sa.abilities.length || sa.retreats.length;
+        if (hasAct) {
+          el.classList.add("actionable");
+          if (sa.abilities.length && (sa.attacks.length || sa.retreats.length)) setBadge(el, "招式 / 特性");
+          else if (sa.abilities.length) setBadge(el, "特性");
+          else if (sa.attacks.length) setBadge(el, "招式");
+          else if (sa.retreats.length) setBadge(el, "撤退");
+        }
+        if (sa.evolves.length) el.classList.add("evolvable");
+        if (state.popover?.kind === "poke" && state.popover.owner === owner && state.popover.slot === slot) {
+          el.classList.add("popover-open");
+        }
+      });
+      if (stadiumUseAction() && stadiumEl) {
+        stadiumEl.classList.add("actionable");
+      }
+      return;
+    }
+
+    // 5. Setup / Prize / Rare Candy hand prompts
+    if (pk === 1) {
+      banner.className = "modebanner";
+      banner.innerHTML = `<span class="mdot"></span><span class="mtxt"><b>选择出战宝可梦</b> · 点击手牌中高亮的基础宝可梦</span>`;
+    } else if (pk === 2) {
+      banner.className = "modebanner";
+      banner.innerHTML = `<span class="mdot"></span><span class="mtxt"><b>放置后备宝可梦</b> · 点击手牌中高亮的基础宝可梦，或点击右侧「完成开局选择」</span>`;
+    } else if (pk === 17) {
+      banner.className = "modebanner mode-evolve";
+      banner.innerHTML = `<span class="mdot"></span><span class="mtxt"><b>选择进化形态</b> · 点击手牌中高亮的宝可梦</span>`;
+    } else if (pk === 25) {
+      banner.className = "modebanner";
+      banner.innerHTML = `<span class="mdot"></span><span class="mtxt"><b>拿取奖赏卡</b> · 点击右侧高亮的奖赏卡</span>`;
+    }
+  }
+
+  function closePopover() {
+    state.popover = null;
+    const pop = $("#actionPopover");
+    if (pop) {
+      pop.classList.add("hidden");
+      pop.innerHTML = "";
+    }
+  }
+
+  function clearSelection() {
+    state.selectedHand = null;
+    state.selectedCard = null;
+    state.retreatMode = false;
+    closePopover();
+    syncTableHighlights();
+  }
+
+  function positionPopover(anchorEl) {
+    const pop = $("#actionPopover");
+    if (!pop || !anchorEl) return;
+    const rect = anchorEl.getBoundingClientRect();
+    const pw = pop.offsetWidth || 274;
+    const ph = pop.offsetHeight || 180;
+    const margin = 10;
+    let left = rect.left + rect.width / 2 - pw / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - pw - margin, left));
+    let top = rect.top - ph - 10;
+    if (top < margin) {
+      top = Math.min(window.innerHeight - ph - margin, rect.bottom + 10);
+    }
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
+  function openPokePopover(anchorEl, owner, slotIndex) {
+    const view = state.snapshot?.view;
+    if (!view) return;
+    const prefix = owner === state.seat ? "my" : "opp";
+    const slot = slotIndex === 0 ? view[`${prefix}_active`] : (view[`${prefix}_bench`] || [])[slotIndex - 1];
+    if (!slot || !slot.occupied) return;
+    const def = Number(slot.top_card_def);
+    const sa = slotActions(owner, slotIndex);
+    const maxHp = Number(slot.max_hp || 0);
+    const remain = Math.max(0, maxHp - Number(slot.damage || 0));
+
+    let items = "";
+    for (const a of sa.attacks) {
+      const c = card(a.card_def);
+      const atk = c && c.attacks ? c.attacks[Number(a.attack_index || 0)] : null;
+      const cost = atk ? (atk.cost || []).map((t) => pipHtml(t)).join("") : "";
+      const dmg = atk ? Number(atk.damage || 0) : 0;
+      const name = atk ? atk.name : (prettyLabel(a.label) || "使用招式");
+      items += `<button type="button" class="pop-btn pop-atk" data-action="${Number(a.index)}">
+        <span class="pbody">
+          <span class="ptitle">${esc(name)}</span>
+          <span class="pnote">招式${a.target_def ? " → " + esc(cardName(a.target_def)) : ""}</span>
+        </span>
+        <span class="ptail">
+          ${cost ? `<span class="cost">${cost}</span>` : ""}
+          ${dmg ? `<span class="dmgval">${dmg}</span>` : ""}
+        </span>
+      </button>`;
+    }
+    for (const a of sa.abilities) {
+      items += `<button type="button" class="pop-btn pop-ability" data-action="${Number(a.index)}">
+        <span class="pbody">
+          <span class="ptitle">发动特性</span>
+          <span class="pnote">${esc(prettyLabel(a.label) || cardName(def))}</span>
+        </span>
+        <span class="ptail">›</span>
+      </button>`;
+    }
+    if (sa.retreats.length === 1) {
+      const r = sa.retreats[0];
+      items += `<button type="button" class="pop-btn pop-retreat" data-action="${Number(r.index)}">
+        <span class="pbody">
+          <span class="ptitle">撤退 → ${esc(cardName(r.target_def))}</span>
+          <span class="pnote">与后备宝可梦交换出战</span>
+        </span>
+        <span class="ptail">›</span>
+      </button>`;
+    } else if (sa.retreats.length > 1) {
+      items += `<button type="button" class="pop-btn pop-retreat" data-enter-retreat>
+        <span class="pbody">
+          <span class="ptitle">撤退（点选后备）</span>
+          <span class="pnote">${sa.retreats.length} 只后备宝可梦可换上</span>
+        </span>
+        <span class="ptail">›</span>
+      </button>`;
+    }
+    for (const a of sa.evolves) {
+      items += `<button type="button" class="pop-btn pop-evolve" data-action="${Number(a.index)}">
+        <span class="pbody">
+          <span class="ptitle">↑ 进化为 ${esc(cardName(a.card_def))}</span>
+          <span class="pnote">使用手牌中的进化卡</span>
+        </span>
+        <span class="ptail">›</span>
+      </button>`;
+    }
+
+    const pop = $("#actionPopover");
+    pop.innerHTML = `
+      <div class="pop-head">
+        <span class="pop-title">${esc(cardName(def))}</span>
+        <span class="pop-sub">${slotLabel(owner, slotIndex)}${maxHp ? ` · ${remain}/${maxHp}` : ""}</span>
+        <button type="button" class="pop-x" data-close-popover aria-label="关闭">×</button>
+      </div>
+      <div class="pop-list">${items}</div>
+      <div class="pop-foot">
+        <button type="button" class="pop-link" data-inspect-card="${def}" data-inspect-owner="${owner}" data-inspect-slot="${slotIndex}">查看卡牌详情</button>
+        <span class="muted" style="font-size:10px">右键也可查看</span>
+      </div>`;
+    state.popover = { kind: "poke", owner, slot: slotIndex, cardDef: def };
+    pop.classList.remove("hidden");
+    positionPopover(anchorEl);
+    syncTableHighlights();
+  }
+
+  function openHandPopover(anchorEl, handIndex, def, actions) {
+    const c = card(def);
+    const sub = c ? (c.kind === 1 ? (TRAINER_KIND[c.trainer_kind] || "训练家") : CARD_KIND[c.kind] || "") : "";
+    const items = actions.map((a) => `
+      <button type="button" class="pop-btn pop-play" data-action="${Number(a.index)}">
+        <span class="pbody">
+          <span class="ptitle">▶ ${esc(playHandActionLabel(a))}</span>
+          <span class="pnote">${esc(prettyLabel(a.label) || cardName(def))}</span>
+        </span>
+        <span class="ptail">›</span>
+      </button>`).join("");
+    const pop = $("#actionPopover");
+    pop.innerHTML = `
+      <div class="pop-head">
+        <span class="pop-title">${esc(cardName(def))}</span>
+        <span class="pop-sub">${esc(sub)}</span>
+        <button type="button" class="pop-x" data-close-popover aria-label="关闭">×</button>
+      </div>
+      <div class="pop-list">${items}</div>
+      <div class="pop-foot">
+        <button type="button" class="pop-link" data-inspect-card="${Number(def)}">查看卡牌详情</button>
+        <span class="muted" style="font-size:10px">${actions.some(isBenchPlayAction) ? "也可直接点空后备位" : "右键也可查看"}</span>
+      </div>`;
+    state.popover = { kind: "hand", handIndex, cardDef: Number(def) };
+    pop.classList.remove("hidden");
+    positionPopover(anchorEl);
+  }
+
+  function openStadiumPopover(anchorEl, def, action) {
+    const pop = $("#actionPopover");
+    pop.innerHTML = `
+      <div class="pop-head">
+        <span class="pop-title">${esc(cardName(def))}</span>
+        <span class="pop-sub">竞技场</span>
+        <button type="button" class="pop-x" data-close-popover aria-label="关闭">×</button>
+      </div>
+      <div class="pop-list">
+        <button type="button" class="pop-btn pop-ability" data-action="${Number(action.index)}">
+          <span class="pbody">
+            <span class="ptitle">发动竞技场效果</span>
+            <span class="pnote">${esc(prettyLabel(action.label) || cardName(def))}</span>
+          </span>
+          <span class="ptail">›</span>
+        </button>
+      </div>
+      <div class="pop-foot">
+        <button type="button" class="pop-link" data-inspect-card="${Number(def)}">查看卡牌详情</button>
+      </div>`;
+    state.popover = { kind: "stadium", cardDef: Number(def) };
+    pop.classList.remove("hidden");
+    positionPopover(anchorEl);
+  }
+
+  function inspectBoardOrCard(def, owner = null, slotIndex = null) {
+    let hint = "";
+    let evolveActions = [];
+    if (owner != null && slotIndex != null && state.snapshot) {
+      const prefix = Number(owner) === state.seat ? "my" : "opp";
+      const view = state.snapshot.view;
+      const slot = Number(slotIndex) === 0
+        ? view[`${prefix}_active`]
+        : (view[`${prefix}_bench`] || [])[Number(slotIndex) - 1];
+      if (slot && slot.occupied && Number(slot.top_card_def) === Number(def)) {
+        if (Number(view.turn) > 0 && Number(slot.played_turn) === Number(view.turn)) {
+          hint = "这张宝可梦本回合刚上场，下个回合才能进化。";
+        }
+        evolveActions = currentActions().filter((a) =>
+          isEvolve(a) && Number(a.target_player) === Number(owner) && Number(a.slot_index) === Number(slotIndex));
+      }
+    }
+    closePopover();
+    openCard(Number(def), hint, evolveActions);
+  }
+
   function endActionHtml(actions) {
     const end = actions.find((a) => a.kind === "end_or_done");
     if (!end) return "";
@@ -1813,7 +2543,6 @@
 
   function renderActions(snapshot) {
     const all = currentActions();
-    const actions = filteredActions(all);
     const box = $("#actions");
     const foot = $("#actionFoot");
     const view = snapshot.view;
@@ -1847,16 +2576,25 @@
       return;
     }
 
-    const filterNote = state.selectedHand != null
-      ? `<div class="filterbar">
-           <button class="btn sm ghost resetfilter" id="resetFilter">× 取消筛选 · ${esc(cardName(state.selectedCard))}</button>
-           <button class="btn sm ghost" data-card="${Number(state.selectedCard)}">查看卡牌</button>
-         </div>`
-      : "";
-    const body = actions.length
-      ? groupedActionHtml(actions)
-      : `<div class="emptyactions">这张卡现在没有可用动作。点一下手牌取消筛选，或直接选别的动作。</div>`;
-    box.innerHTML = filterNote + (body || `<div class="emptyactions">没有可用动作。</div>`);
+    // Only surface actions in the right rail that cannot be clicked directly on the tabletop
+    // (e.g. select_number, select_active_energy, confirm, pass, engine_index).
+    const railOnly = all.filter((a) => !isTabletopHandled(a));
+    const nonEndCount = all.filter((a) => a.kind !== "end_or_done").length;
+
+    let html = "";
+    if (railOnly.length) {
+      html += groupedActionHtml(railOnly);
+    }
+    if (nonEndCount > 0 && railOnly.length < nonEndCount) {
+      html += `<button type="button" class="rawtoggle" id="toggleRawActions">
+        <span>${state.showRawActions ? "▾ 收起全部动作列表" : `▸ 展开全部动作列表 (${nonEndCount})`}</span>
+        <span class="mono" style="font-size:10px">备选</span>
+      </button>`;
+      if (state.showRawActions) {
+        html += groupedActionHtml(all);
+      }
+    }
+    box.innerHTML = html;
     foot.innerHTML = endActionHtml(all);
   }
 
@@ -1970,15 +2708,6 @@
     $("#ownZone").innerHTML = zoneHtml(view, true);
     $("#handTray").innerHTML = handHtml(view);
 
-    // Mark Pokémon that an evolution action can target.
-    const evoTargets = new Set(
-      currentActions().filter(isEvolve)
-        .map((a) => `${Number(a.target_player)}:${Number(a.slot_index)}`),
-    );
-    $$("#oppZone .poke[data-owner], #ownZone .poke[data-owner]").forEach((el) => {
-      el.classList.toggle("evolvable", evoTargets.has(`${el.dataset.owner}:${el.dataset.slot}`));
-    });
-
     // center emblem
     const emblem = $("#turnEmblem");
     emblem.classList.toggle("acting-p0", acting === 0);
@@ -1991,9 +2720,10 @@
     $("#emblemSub").textContent = PHASE[view.phase] || "";
 
     // stadium
+    const canUseStad = !!stadiumUseAction();
     const stadium = view.stadium_def
-      ? `<button type="button" data-card="${view.stadium_def}"><span class="stadiumicon"></span>竞技场 <b>${esc(cardName(view.stadium_def))}</b></button>`
-      : `<span>竞技场 <b>空</b></span>`;
+      ? `<button type="button" data-stadium="${view.stadium_def}" data-card="${view.stadium_def}"><span class="stadiumicon"></span>竞技场 <b>${esc(cardName(view.stadium_def))}</b>${canUseStad ? '<span class="stbadge">可使用</span>' : ""}</button>`
+      : `<button type="button" data-stadium="0" style="cursor:default"><span>竞技场 <b>空</b></span></button>`;
     $("#stadiumLine").innerHTML = stadium;
 
     // prompt
@@ -2008,16 +2738,35 @@
     } else if (mine) {
       const pk = Number(snapshot.prompt?.pending_kind || 0);
       const kind = pk ? (PENDING[pk] || snapshot.pending?.kind || "选择动作") : "你的回合";
-      const evolutions = [...new Set(currentActions().filter(isEvolve)
-        .map((a) => `${cardName(a.target_def)} → ${cardName(a.card_def)}`))];
+      const all = currentActions();
+      const handPlayableCount = new Set(all.filter((a) => a.hand_index != null).map((a) => Number(a.hand_index))).size;
+      const atkCount = all.filter((a) => a.kind === "attack").length;
+      const abilCount = all.filter((a) => a.kind === "use_ability").length;
+      const canRetreat = all.some((a) => a.kind === "retreat_to_bench");
+      const evoCount = new Set(all.filter(isEvolve).map((a) => `${a.target_player}:${a.slot_index}:${a.card_def}`)).size;
+      const chips = [];
+      if (pk === 0) {
+        if (handPlayableCount) chips.push(`<span class="pchip gold">可出手牌 ${handPlayableCount}</span>`);
+        if (atkCount) chips.push(`<span class="pchip cyan">招式 ${atkCount}</span>`);
+        if (abilCount) chips.push(`<span class="pchip cyan">特性 ${abilCount}</span>`);
+        if (canRetreat) chips.push(`<span class="pchip">可撤退</span>`);
+        if (evoCount) chips.push(`<span class="pchip green">↑ 可进化 ${evoCount}</span>`);
+      }
+      const subText = pk
+        ? (directBoardPromptActions().length
+          ? "请直接点击牌桌上高亮的宝可梦。"
+          : (pk === 1 || pk === 2 || pk === 17)
+            ? "请直接点击手牌中高亮的卡牌。"
+            : pk === 3
+              ? `对手开局重洗了${snapshot.pending?.count ? ` ${snapshot.pending.count} 次` : ""}，请在下方选择额外抽牌张数（选完后进入正式回合）。`
+              : pk === 25
+                ? "请直接点击右侧高亮的奖赏卡。"
+                : "请在下方选择一项。")
+        : "左键点击高亮手牌打出，左键点击场上高亮宝可梦使用招式、特性或撤退；右键任意卡牌看详情。";
       promptCard.innerHTML = `<div class="prompt-eyebrow"><span class="pipdot"></span>P${state.seat} · 该你行动</div>
         <h2>${esc(kind)}</h2>
-        <p class="sub">${pk
-          ? "在下面选择一项，或点手牌只看这张卡能做什么。"
-          : "打出卡牌、贴能、进化、攻击，或者结束回合。"}</p>
-        ${evolutions.length
-          ? `<p class="sub promote">↑ 可以进化：${evolutions.map(esc).join("、")}</p>`
-          : ""}`;
+        <p class="sub">${subText}</p>
+        ${chips.length ? `<div class="prompt-chips">${chips.join("")}</div>` : ""}`;
     } else {
       promptCard.classList.add("wait");
       promptCard.innerHTML = `<div class="prompt-eyebrow"><span class="pipdot" style="background:var(--faint)"></span>等待中</div>
@@ -2026,6 +2775,7 @@
         ${acting != null && acting !== state.seat ? `<button class="btn sm switchbtn" data-switch="${acting}">切到 P${acting} 视角</button>` : ""}`;
     }
 
+    syncTableHighlights();
     renderActions(snapshot);
     renderLog(snapshot);
     bindPromptButtons();
@@ -2046,13 +2796,10 @@
   function applySnapshot(snapshot) {
     state.snapshot = snapshot;
     state.matchId = snapshot.match_id;
-    // Drop a hand filter that no longer points at a card.
-    const hand = snapshot.view?.my_hand || [];
-    if (state.selectedHand != null &&
-        (state.selectedHand >= hand.length || Number(hand[state.selectedHand]) !== Number(state.selectedCard))) {
-      state.selectedHand = null;
-      state.selectedCard = null;
-    }
+    state.selectedHand = null;
+    state.selectedCard = null;
+    state.retreatMode = false;
+    closePopover();
     render();
   }
 
@@ -2071,9 +2818,13 @@
       return;
     }
     closeModals();
+    closePopover();
+    state.selectedHand = null;
+    state.selectedCard = null;
+    state.retreatMode = false;
     state.busy = true;
     state.retrySeq = null;
-    $$("#actions button, #actionFoot button").forEach((b) => { b.disabled = true; });
+    $$("#actions button, #actionFoot button, #actionPopover button").forEach((b) => { b.disabled = true; });
     try {
       const response = await api(`/api/v1/matches/${state.matchId}/actions`, {
         method: "POST",
@@ -2083,8 +2834,6 @@
       const next = response.view?.acting_player;
       if (next != null && next !== state.seat) {
         state.seat = next;
-        state.selectedHand = null;
-        state.selectedCard = null;
       }
       // The action response can be a pre-resolution snapshot; always re-read.
       await refresh();
@@ -2102,6 +2851,8 @@
     state.seat = seat;
     state.selectedHand = null;
     state.selectedCard = null;
+    state.retreatMode = false;
+    closePopover();
     try {
       await refresh();
     } catch (error) {
@@ -2109,19 +2860,150 @@
     }
   }
 
-  function selectHand(index) {
-    if (state.selectedHand === index) {
-      state.selectedHand = null;
-      state.selectedCard = null;
-    } else {
-      state.selectedHand = index;
-      state.selectedCard = state.snapshot?.view?.my_hand?.[index] ?? null;
+  function handleHandClick(handEl, index) {
+    if (!state.snapshot || state.busy) return;
+    const def = state.snapshot.view?.my_hand?.[index];
+    if (def == null) return;
+    state.retreatMode = false;
+
+    if (!isMyTurn()) {
+      inspectBoardOrCard(def);
+      return;
     }
-    // Update in place: re-rendering the fan would swallow the second click of a dblclick.
-    $$(".handcard").forEach((el) => {
-      el.classList.toggle("selected", Number(el.dataset.hand) === state.selectedHand);
-    });
-    if (state.snapshot) renderActions(state.snapshot);
+
+    const hActs = actionsForHand(index);
+    if (!hActs.length) {
+      clearSelection();
+      inspectBoardOrCard(def);
+      return;
+    }
+
+    const pk = Number(state.snapshot.prompt?.pending_kind || 0);
+    const targeted = hActs.filter(hasSlotTarget);
+    const nonTargeted = hActs.filter((a) => !hasSlotTarget(a));
+
+    // During setup / Rare Candy hand pick prompts, clicking a highlighted hand card executes immediately.
+    if ((pk === 1 || pk === 2 || pk === 17) && nonTargeted.length === 1 && !targeted.length) {
+      act(Number(nonTargeted[0].index));
+      return;
+    }
+
+    // Toggle off if clicking the already-selected hand card.
+    if (state.selectedHand === index) {
+      clearSelection();
+      return;
+    }
+
+    closePopover();
+    state.selectedHand = index;
+    state.selectedCard = Number(def);
+    syncTableHighlights();
+
+    // If this card has non-targeted play action(s) (e.g. Supporter, Item, Stadium, Bench Basic),
+    // show a compact anchored popover right above the card (and empty bench / stadium slots are also highlighted).
+    if (nonTargeted.length) {
+      openHandPopover(handEl, index, def, nonTargeted);
+    }
+  }
+
+  function handleBoardClick(pokeEl) {
+    if (!state.snapshot || state.busy) return;
+    const owner = Number(pokeEl.dataset.owner);
+    const slot = Number(pokeEl.dataset.slot);
+    const empty = pokeEl.dataset.empty === "1";
+
+    // 1. Retreat mode: click a highlighted bench Pokémon to retreat into it.
+    if (state.retreatMode) {
+      const retreatAct = currentActions().find((a) =>
+        a.kind === "retreat_to_bench" && Number(a.target_player) === owner && Number(a.slot_index) === slot);
+      if (retreatAct) {
+        act(Number(retreatAct.index));
+        return;
+      }
+      clearSelection();
+      if (empty) return;
+    }
+
+    // 2. Hand-targeting mode: click a highlighted target Pokémon (or empty bench slot for Bench Basic).
+    if (state.selectedHand != null) {
+      const hActs = actionsForHand(state.selectedHand);
+      if (empty && owner === state.seat && slot > 0) {
+        const benchAct = hActs.find(isBenchPlayAction);
+        if (benchAct) {
+          act(Number(benchAct.index));
+          return;
+        }
+        clearSelection();
+        return;
+      }
+      const matched = hActs.filter((a) =>
+        hasSlotTarget(a) && Number(a.target_player) === owner && Number(a.slot_index) === slot);
+      if (matched.length === 1) {
+        act(Number(matched[0].index));
+        return;
+      }
+      if (matched.length > 1) {
+        openHandPopover(pokeEl, state.selectedHand, state.selectedCard, matched);
+        return;
+      }
+      clearSelection();
+      if (empty) return;
+    }
+
+    if (empty) return;
+
+    // 3. Direct board-target prompt (Promote, Boss's Orders, Damage Counters, etc.).
+    const promptAct = directBoardPromptActions().find((a) =>
+      Number(a.target_player) === owner && Number(a.slot_index) === slot);
+    if (promptAct) {
+      act(Number(promptAct.index));
+      return;
+    }
+
+    // 4. Normal turn: left-click my Pokémon to open its attack / ability / retreat / evolve popover.
+    const pk = Number(state.snapshot.prompt?.pending_kind || 0);
+    if (isMyTurn() && pk === 0 && owner === state.seat) {
+      const sa = slotActions(owner, slot);
+      const hasAny = sa.attacks.length || sa.abilities.length || sa.retreats.length || sa.evolves.length;
+      if (hasAny) {
+        if (state.popover?.kind === "poke" && state.popover.owner === owner && state.popover.slot === slot) {
+          closePopover();
+          syncTableHighlights();
+          return;
+        }
+        openPokePopover(pokeEl, owner, slot);
+        return;
+      }
+    }
+
+    // 5. Fallback: inspect card details.
+    const def = Number(pokeEl.dataset.card);
+    if (def) inspectBoardOrCard(def, owner, slot);
+  }
+
+  function handleStadiumClick(btnEl) {
+    if (!state.snapshot || state.busy) return;
+    // If a Stadium card in hand is selected, clicking the stadium zone plays it!
+    if (state.selectedHand != null) {
+      const stadPlay = actionsForHand(state.selectedHand).find(isStadiumPlayAction);
+      if (stadPlay) {
+        act(Number(stadPlay.index));
+        return;
+      }
+      clearSelection();
+    }
+    const def = Number(btnEl.dataset.stadium || 0);
+    if (!def) return;
+    const useAct = stadiumUseAction();
+    if (useAct) {
+      if (state.popover?.kind === "stadium") {
+        closePopover();
+        return;
+      }
+      openStadiumPopover(btnEl, def, useAct);
+      return;
+    }
+    inspectBoardOrCard(def);
   }
 
   function hintOn(el) {
@@ -2142,11 +3024,14 @@
 
   function newGame() {
     closePicker();
+    closePopover();
     state.matchId = null;
     state.snapshot = null;
     state.matchLabels = [];
     state.selectedHand = null;
     state.selectedCard = null;
+    state.retreatMode = false;
+    state.showRawActions = false;
     $("#game").classList.add("hidden");
     $("#setup").classList.remove("hidden");
     setupMessage("");
@@ -2351,9 +3236,17 @@
         <button type="button" data-picker-remove="${idx}" aria-label="移除">×</button></span>`;
     }).join("");
     const hasDone = currentActions().some((a) => a.kind === "end_or_done");
+    const countLabel = p.maxSelect != null
+      ? `已选 ${p.selected.length} / ${p.maxSelect} 张`
+      : `已选 ${p.selected.length} 张`;
+    const hintText = p.maxSelect === 1
+      ? "点击 1 张卡牌后确认。"
+      : p.maxSelect != null
+        ? `${hasDone ? "最多选择" : "请选择"} ${p.maxSelect} 张，确认后按顺序提交。`
+        : "点卡牌加入选择；支持多选，确认后按顺序提交。";
     foot.innerHTML = `
-      <span class="picker-count">已选 ${p.selected.length} 张</span>
-      <div class="selchips">${chips || `<span class="picker-hint">点卡牌加入选择；支持多选，确认后按顺序提交。</span>`}</div>
+      <span class="picker-count">${countLabel}</span>
+      <div class="selchips">${chips || `<span class="picker-hint">${hintText}</span>`}</div>
       <div class="picker-actions">
         ${p.selected.length ? `<button class="btn sm ghost" type="button" data-picker-clear>清空</button>` : ""}
         ${hasDone ? `<button class="btn sm ghost" type="button" data-picker-done>完成选择</button>` : ""}
@@ -2378,8 +3271,8 @@
     pill.classList.toggle("hidden", !show);
     if (show) {
       $("#pickerPillText").textContent = p.selected.length
-        ? `已选 ${p.selected.length} 张 · 继续`
-        : `继续选择 · 可选 ${p.legalCount}`;
+        ? (p.maxSelect != null ? `已选 ${p.selected.length}/${p.maxSelect} · 继续` : `已选 ${p.selected.length} 张 · 继续`)
+        : (p.maxSelect != null ? `继续选择 · 最多 ${p.maxSelect} 张` : `继续选择 · 符合条件 ${p.legalCount} 张`);
     }
   }
 
@@ -2416,6 +3309,7 @@
     p.token = null;
     p.cards = [];
     p.selected = [];
+    p.maxSelect = null;
     p.showAll = false;
     $("#pickerModal").classList.add("hidden");
     $("#pickerPill").classList.add("hidden");
@@ -2427,9 +3321,22 @@
     const entry = p.cards.find((c) => c.idx === idx);
     if (!entry || !entry.action) return;
     const at = p.selected.indexOf(idx);
-    if (at >= 0) p.selected.splice(at, 1);
-    else p.selected.push(idx);
-    $(`#pickerTrack [data-pick="${idx}"]`)?.classList.toggle("selected");
+    if (at >= 0) {
+      p.selected.splice(at, 1);
+      $(`#pickerTrack [data-pick="${idx}"]`)?.classList.remove("selected");
+    } else if (p.maxSelect === 1) {
+      for (const prev of p.selected) {
+        $(`#pickerTrack [data-pick="${prev}"]`)?.classList.remove("selected");
+      }
+      p.selected = [idx];
+      $(`#pickerTrack [data-pick="${idx}"]`)?.classList.add("selected");
+    } else if (p.maxSelect != null && p.selected.length >= p.maxSelect) {
+      toast(`本次最多只能选择 ${p.maxSelect} 张。`);
+      return;
+    } else {
+      p.selected.push(idx);
+      $(`#pickerTrack [data-pick="${idx}"]`)?.classList.add("selected");
+    }
     renderPickerFoot();
     updatePickerPill();
   }
@@ -2490,6 +3397,10 @@
     const token = `${snapshot.match_id}:${state.seat}:${info.kind}`;
     const fresh = p.token !== token || p.mode !== "search";
     const scope = info.source === "hand" ? "" : pickerScopeLabel(data.cards);
+    const rawRem = snapshot.pending?.remaining;
+    const remaining = (rawRem != null && Number(rawRem) > 0) ? Number(rawRem) : null;
+    const maxSelect = remaining != null ? Math.min(remaining, data.legalCount) : null;
+    const hasDone = currentActions().some((a) => a.kind === "end_or_done");
     p.mode = "search";
     p.token = token;
     p.kind = info.kind;
@@ -2498,8 +3409,12 @@
     p.cards = data.cards;
     p.legalCount = data.legalCount;
     p.total = data.total;
+    p.maxSelect = maxSelect;
     p.canShowAll = data.hasSource && data.legalCount < data.total;
-    p.subtitle = `${scope ? `${scope} · ` : ""}可选 ${data.legalCount} 张${data.hasSource ? ` · ${data.label}共 ${data.total} 张` : " · 牌库内容未公开"}`;
+    const limitText = maxSelect != null
+      ? `${hasDone ? "最多可选" : "请选择"} ${maxSelect} 张 · 符合条件 ${data.legalCount} 张`
+      : `符合条件 ${data.legalCount} 张`;
+    p.subtitle = `${scope ? `${scope} · ` : ""}${limitText}${data.hasSource ? ` · ${data.label}共 ${data.total} 张` : " · 牌库内容未公开"}`;
     if (fresh) {
       p.minimized = false;
       p.showAll = false;
@@ -2508,6 +3423,9 @@
     } else {
       // Drop selections that are no longer legal after a pick.
       p.selected = p.selected.filter((idx) => p.cards.some((c) => c.idx === idx && c.action));
+      if (maxSelect != null && p.selected.length > maxSelect) {
+        p.selected = p.selected.slice(0, maxSelect);
+      }
     }
     if (p.open) renderPicker();
     else updatePickerPill();
@@ -2647,6 +3565,36 @@
       const close = event.target.closest("[data-close]");
       if (close) { closeModals(); return; }
 
+      if (event.target.closest("[data-close-popover]")) {
+        clearSelection();
+        return;
+      }
+      if (event.target.closest("[data-cancel-mode]")) {
+        clearSelection();
+        return;
+      }
+      if (event.target.closest("[data-enter-retreat]")) {
+        closePopover();
+        state.selectedHand = null;
+        state.selectedCard = null;
+        state.retreatMode = true;
+        syncTableHighlights();
+        return;
+      }
+      const inspectBtn = event.target.closest("[data-inspect-card]");
+      if (inspectBtn) {
+        const def = Number(inspectBtn.dataset.inspectCard);
+        const owner = inspectBtn.dataset.inspectOwner != null ? Number(inspectBtn.dataset.inspectOwner) : null;
+        const slot = inspectBtn.dataset.inspectSlot != null ? Number(inspectBtn.dataset.inspectSlot) : null;
+        inspectBoardOrCard(def, owner, slot);
+        return;
+      }
+      if (event.target.closest("#toggleRawActions")) {
+        state.showRawActions = !state.showRawActions;
+        if (state.snapshot) renderActions(state.snapshot);
+        return;
+      }
+
       const seatTab = event.target.closest("#seatTabs [data-seat]");
       if (seatTab) { switchSeat(Number(seatTab.dataset.seat)); return; }
 
@@ -2655,58 +3603,47 @@
 
       const handCard = event.target.closest("[data-hand-index]");
       if (handCard && $("#cardModal").classList.contains("hidden")) {
-        selectHand(Number(handCard.dataset.handIndex));
+        handleHandClick(handCard, Number(handCard.dataset.handIndex));
+        return;
+      }
+      const stadiumBtn = event.target.closest("[data-stadium]");
+      if (stadiumBtn && $("#cardModal").classList.contains("hidden")) {
+        handleStadiumClick(stadiumBtn);
+        return;
+      }
+      const boardPoke = event.target.closest("#oppZone .poke[data-owner], #ownZone .poke[data-owner]");
+      if (boardPoke && $("#cardModal").classList.contains("hidden")) {
+        handleBoardClick(boardPoke);
         return;
       }
       const cardNode = event.target.closest("[data-card]");
       if (cardNode) {
-        const id = Number(cardNode.dataset.card);
-        let hint = "";
-        let evolveActions = [];
-        if (cardNode.dataset.owner != null && cardNode.dataset.slot != null && state.snapshot) {
-          const owner = Number(cardNode.dataset.owner);
-          const slotIndex = Number(cardNode.dataset.slot);
-          const prefix = owner === state.seat ? "my" : "opp";
-          const view = state.snapshot.view;
-          const slot = slotIndex === 0
-            ? view[`${prefix}_active`]
-            : (view[`${prefix}_bench`] || [])[slotIndex - 1];
-          if (slot && slot.occupied && Number(slot.top_card_def) === id) {
-            if (Number(view.turn) > 0 && Number(slot.played_turn) === Number(view.turn)) {
-              hint = "这张宝可梦本回合刚上场，下个回合才能进化。";
-            }
-            evolveActions = currentActions().filter((a) =>
-              isEvolve(a) && Number(a.target_player) === owner && Number(a.slot_index) === slotIndex);
-          }
-        }
-        openCard(id, hint, evolveActions);
+        inspectBoardOrCard(Number(cardNode.dataset.card));
         return;
       }
-      const prize = event.target.closest(".prizechip");
-      if (prize) { /* handled by zone buttons below */ }
       const zoneBtn = event.target.closest("[data-zone]");
       if (zoneBtn) { openPickerView(Number(zoneBtn.dataset.seat), zoneBtn.dataset.zone); return; }
-      if (event.target.closest("#resetFilter")) {
-        state.selectedHand = null;
-        state.selectedCard = null;
-        $("#handTray").innerHTML = handHtml(state.snapshot.view);
-        renderActions(state.snapshot);
-        return;
-      }
       if (event.target.closest("[data-reload]")) {
         refresh().catch((e) => toast(e.message));
         return;
       }
+      // Clicking outside the popover or active cards dismisses selection/popover.
+      if (!event.target.closest("#actionPopover") && !event.target.closest("#modeBanner")) {
+        if (state.popover || state.selectedHand != null || state.retreatMode) {
+          clearSelection();
+        }
+      }
     });
 
-    // Double click a hand card opens its detail instead of filtering.
-    document.addEventListener("dblclick", (event) => {
-      const handCard = event.target.closest("[data-hand-index]");
-      if (handCard) {
-        event.preventDefault();
-        selectHand(Number(handCard.dataset.handIndex));
-        openCard(Number(handCard.dataset.card));
-      }
+    // Right-click any card (hand, board, stadium) opens its full detail modal directly.
+    document.addEventListener("contextmenu", (event) => {
+      const cardNode = event.target.closest("[data-card]");
+      if (!cardNode || !state.snapshot) return;
+      event.preventDefault();
+      const def = Number(cardNode.dataset.card);
+      const owner = cardNode.dataset.owner != null ? Number(cardNode.dataset.owner) : null;
+      const slot = cardNode.dataset.slot != null ? Number(cardNode.dataset.slot) : null;
+      inspectBoardOrCard(def, owner, slot);
     });
 
     document.addEventListener("mouseover", (event) => {
@@ -2733,11 +3670,26 @@
           else closePicker();
           return;
         }
-        closeModals(); hintOff();
+        if (!$("#cardModal").classList.contains("hidden")) {
+          closeModals();
+          return;
+        }
+        if (state.popover || state.selectedHand != null || state.retreatMode) {
+          clearSelection();
+          return;
+        }
+        hintOff();
       }
       if (event.key === "r" && !event.metaKey && !event.ctrlKey && !event.altKey) {
         if ($("#game").classList.contains("hidden")) return;
         refresh().catch((e) => toast(e.message));
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (state.popover) {
+        closePopover();
+        syncTableHighlights();
       }
     });
 
@@ -2762,7 +3714,7 @@
     bindGame();
     try {
       const [cards, decks, version] = await Promise.all([
-        api("/api/v1/cards"),
+        api("/api/v1/cards?v=2"),
         api("/api/v1/decks"),
         api("/api/v1/version").catch(() => null),
       ]);
