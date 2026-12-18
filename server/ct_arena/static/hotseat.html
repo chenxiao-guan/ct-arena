@@ -1386,7 +1386,7 @@
     retreat: "撤退", other: "其他",
   };
   const WINNER = { 0: "Player 0 获胜", 1: "Player 1 获胜", 2: "平局", 3: "需要突然死亡" };
-  // ct_engine 0.2.x serializes the winner enum as {"Winner": 1} while the
+  // ct_engine 0.2.x/0.3.x serializes the winner enum as {"Winner": 1} while the
   // ct-ui/1 schema says integer; accept both.
   function winnerSeatOf(value) {
     if (value == null) return null;

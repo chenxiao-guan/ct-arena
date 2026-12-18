@@ -10,7 +10,7 @@ deployment. The split is tracked in [ct-engine#6](https://github.com/chenxiao-gu
 
 > **Status: local hotseat demo works with card art and a battle log.** `python -m ct_arena`
 > serves a self-contained page at `/play`: paste/upload two PTCGL decklists (or pick built-in
-> decks), start a match, and play both seats in one browser. It uses `ct-engine==0.2.1`
+> decks), start a match, and play both seats in one browser. It uses `ct-engine==0.3.0`
 > (Standard 100% / GHIJ), semantic actions, card images from a public CDN, and an action log
 > with inferred coin results. Twinleaf fork, persistence, replay/undo, auth, and the AI
 > product flow are still pending — see
@@ -58,24 +58,24 @@ seat. The omniscient view is only reachable through an opt-in route that is disa
 
 ## Install the engine
 
-`ct-engine==0.2.1` is declared in `pyproject.toml` and published on PyPI. If your pip is
+`ct-engine==0.3.0` is declared in `pyproject.toml` and published on PyPI. If your pip is
 configured with a mirror that lags behind, install from PyPI explicitly:
 
 ```bash
-pip install --index-url https://pypi.org/simple "ct-engine==0.2.1"
+pip install --index-url https://pypi.org/simple "ct-engine==0.3.0"
 pip install -e ".[dev]"
 ```
 
 Local alternative (same idea, never copy engine sources into this repo):
 
 ```bash
-pip install /path/to/ct-engine/dist/ct_engine-0.2.1-*.whl
+pip install /path/to/ct-engine/dist/ct_engine-0.3.0-*.whl
 # or, for engine development:
 cd /path/to/ct-engine/py && maturin develop --release
 ```
 
 **Semantic action labels** (e.g. “Attach Basic Fire Energy to Charizard ex”) require the
-engine-side `ct-ui/1` API (`Game.ui_snapshot`, `Game.action_descriptors`), which 0.2.x has.
+engine-side `ct-ui/1` API (`Game.ui_snapshot`, `Game.action_descriptors`), which 0.2.x/0.3.x has.
 Very old 0.1.0 wheels still run, but buttons fall back to `Action <index>`.
 
 ## Run the server
@@ -133,12 +133,12 @@ in-process and disappears on restart.
   engine turn/KO/prize/shuffle events, damage/energy notes, and coin results.
 - **Coin results are inferred** from public before/after state changes for Crushing Hammer,
   Pokémon Catcher, Energy Sticker, and coin-flip attack extras. They are marked `inferred:
-  true` in the log and “推断” in the UI. `ct-engine` 0.2.x does not emit a coin-flip event
+  true` in the log and “推断” in the UI. `ct-engine` 0.2.x/0.3.x does not emit a coin-flip event
   yet, so ambiguous cases say `unknown` rather than guessing.
 
 ```bash
 curl -s localhost:8000/healthz
-# {"status":"ok","engine":"ct_engine 0.2.1",...}
+# {"status":"ok","engine":"ct_engine 0.3.0",...}
 
 curl -s -X POST localhost:8000/api/v1/matches \
   -H 'content-type: application/json' \

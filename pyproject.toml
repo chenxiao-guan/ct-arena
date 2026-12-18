@@ -24,9 +24,10 @@ classifiers = [
 
 # ct-engine ships the deterministic rules engine (Rust + PyO3) as the `ct_engine`
 # Python module. It is pinned exactly: the ct-ui/1 contract and the server adapter
-# depend on its serialization shape. 0.2.1 ships the interactive deck-search fixes.
+# depend on its serialization shape. 0.3.0 ships the card-verification gates and
+# twinleaf interaction-shape cleanup.
 dependencies = [
-  "ct-engine==0.2.1",
+  "ct-engine==0.3.0",
   "fastapi>=0.115,<1.0",
   "uvicorn[standard]>=0.30,<1.0",
   "python-socketio>=5.11,<6.0",
