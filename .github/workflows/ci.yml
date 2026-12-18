@@ -49,8 +49,9 @@ jobs:
         with:
           node-version: "22"
       - name: Build Twinleaf fork (skipped until vendored)
+        working-directory: web
         run: |
-          if [ -f web/package.json ]; then
+          if [ -f package.json ]; then
             npm ci
             npm run build
           else
